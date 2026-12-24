@@ -9,8 +9,8 @@
 		"AnarchByte0"
 	],
 	"contact": {
+		"homepage": "https://modrinth.com/project/tradefinder",
 		"sources": "https://github.com/AnarchByte0/TradeFinder",
-		"homepage": "https://github.com/AnarchByte0/TradeFinder",
 		"issues": "https://github.com/AnarchByte0/TradeFinder/issues"
 	},
 	"license": "GPL-3.0",
@@ -35,3 +35,4 @@
 		"fabric-api": "*"
 	}
 }
+

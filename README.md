@@ -11,7 +11,11 @@ https://user-images.githubusercontent.com/81023792/215837935-cf4967b6-59c7-4fef-
 
 ## Installation
 
-Download a build from the [Releases](https://github.com/AnarchByte0/TradeFinder/releases) page (when available), or build from source:
+Download from [Modrinth](https://modrinth.com/project/tradefinder) or from the [Releases](https://github.com/AnarchByte0/TradeFinder/releases) page (when available).
+
+[![Modrinth](https://img.shields.io/badge/Modrinth-TradeFinder-1bd96a?logo=modrinth&logoColor=white)](https://modrinth.com/project/tradefinder)
+
+Or build from source:
 
 ```bash
 git clone https://github.com/AnarchByte0/TradeFinder.git
@@ -56,3 +60,4 @@ If you have any issues, create an issue on [GitHub](https://github.com/AnarchByt
 
 - Original project: [LibrarianTradeFinder](https://github.com/Greeenman999/LibrarianTradeFinder) by [Greenman999](https://github.com/Greeenman999).
 - License: [GPL-3.0](LICENSE) (same as the original project).
+

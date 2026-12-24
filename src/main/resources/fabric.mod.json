@@ -1,14 +1,17 @@
-{
+﻿{
 	"schemaVersion": 1,
 	"id": "librarian-trade-finder",
 	"version": "${version}",
-	"name": "Librarian Trade Finder",
-	"description": "A fabric mod that helps you find the enchantments you need from a Librarian Villager.",
+	"name": "TradeFinder",
+	"description": "A Fabric mod that helps you find the enchantments you need from a Librarian Villager. Continuation of Librarian Trade Finder by Greenman999.",
 	"authors": [
-		"Greenman999#8421"
+		"Greenman999#8421",
+		"AnarchByte0"
 	],
 	"contact": {
-		"sources": "https://github.com/Greeenman999/LibrarianTradeFinder"
+		"sources": "https://github.com/AnarchByte0/TradeFinder",
+		"homepage": "https://github.com/AnarchByte0/TradeFinder",
+		"issues": "https://github.com/AnarchByte0/TradeFinder/issues"
 	},
 	"license": "GPL-3.0",
 	"icon": "assets/librarian-trade-finder/icon.png",

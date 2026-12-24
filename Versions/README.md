@@ -20,11 +20,12 @@ This folder contains per-version builds/sources of TradeFinder.
 - `1.21.4` (placeholder, not ported yet)
 - `1.21.8` (placeholder, not ported yet)
 - `1.21.11` (placeholder, not ported yet)
-- `26.1.2` (**current source/build setup**)
-- `26.4.1` (placeholder, not ported yet)
+- `26.1.2` (previous adapted source/build setup)
+- `26.4.1` (**main adapted source/build setup**)
 
 ## Notes
 
-- `26.1.2/` is the only version currently ported in this repository.
-- Each version folder is intended to hold a self-contained build/source for that Minecraft version.
-- To port a version: copy `26.1.2/` (or the closest already-ported version), then update `gradle.properties`, `build.gradle`, Fabric/loader dependencies, and any version-specific code.
+- `26.4.1/` is the current main version target in this repository (root project is adapted for Minecraft 26.4.1).
+- `26.1.2/` is kept as the previous adapted version snapshot.
+- Other folders are placeholders for future ports.
+- To port a version: copy `26.4.1/` (or the closest already-ported version), then update `gradle.properties`, `build.gradle`, Fabric/loader dependencies, and any version-specific code.

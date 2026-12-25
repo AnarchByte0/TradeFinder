@@ -103,11 +103,13 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     private Component filterLabel() {
         String key = switch (filter) {
             case "selected" -> "tradefinderui.filter.selected";
+            case "universal" -> "tradefinderui.filter.universal";
             case "tool" -> "tradefinderui.filter.tool";
             case "weapon" -> "tradefinderui.filter.weapon";
             case "armor" -> "tradefinderui.filter.armor";
             case "bow" -> "tradefinderui.filter.bow";
             case "trident" -> "tradefinderui.filter.trident";
+            case "fishing" -> "tradefinderui.filter.fishing";
             case "curse" -> "tradefinderui.filter.curse";
             case "treasure" -> "tradefinderui.filter.treasure";
             default -> "tradefinderui.filter.all";
@@ -118,11 +120,13 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     private ItemStack filterIcon() {
         return switch (filter) {
             case "selected" -> new ItemStack(Items.SLIME_BALL);
+            case "universal" -> EnchantmentMeta.Category.UNIVERSAL.getIcon();
             case "tool" -> EnchantmentMeta.Category.TOOL.getIcon();
             case "weapon" -> EnchantmentMeta.Category.WEAPON.getIcon();
             case "armor" -> EnchantmentMeta.Category.ARMOR.getIcon();
             case "bow" -> EnchantmentMeta.Category.BOW.getIcon();
             case "trident" -> EnchantmentMeta.Category.TRIDENT.getIcon();
+            case "fishing" -> EnchantmentMeta.Category.FISHING.getIcon();
             case "curse" -> EnchantmentMeta.Category.CURSE.getIcon();
             case "treasure" -> new ItemStack(Items.EMERALD);
             default -> new ItemStack(Items.BOOK);
@@ -132,12 +136,14 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     private void cycleFilter() {
         filter = switch (filter) {
             case "all" -> "selected";
-            case "selected" -> "tool";
+            case "selected" -> "universal";
+            case "universal" -> "tool";
             case "tool" -> "weapon";
             case "weapon" -> "armor";
             case "armor" -> "bow";
             case "bow" -> "trident";
-            case "trident" -> "curse";
+            case "trident" -> "fishing";
+            case "fishing" -> "curse";
             case "curse" -> "treasure";
             default -> "all";
         };
@@ -175,11 +181,13 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
         }
         EnchantmentMeta.Category cat = EnchantmentMeta.getCategory(enchantment);
         return switch (filter) {
+            case "universal" -> cat == EnchantmentMeta.Category.UNIVERSAL;
             case "tool" -> cat == EnchantmentMeta.Category.TOOL;
             case "weapon" -> cat == EnchantmentMeta.Category.WEAPON;
             case "armor" -> cat == EnchantmentMeta.Category.ARMOR;
             case "bow" -> cat == EnchantmentMeta.Category.BOW;
             case "trident" -> cat == EnchantmentMeta.Category.TRIDENT;
+            case "fishing" -> cat == EnchantmentMeta.Category.FISHING;
             case "curse" -> cat == EnchantmentMeta.Category.CURSE;
             default -> true;
         };

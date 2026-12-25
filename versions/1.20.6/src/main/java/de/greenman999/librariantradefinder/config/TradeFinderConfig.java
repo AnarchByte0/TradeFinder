@@ -281,7 +281,7 @@ public class TradeFinderConfig {
     private void sortEnchantmentsMap() {
         enchantments = enchantments.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(
-                        Comparator.comparingInt((Enchantment e) -> EnchantmentMeta.getCategory(e).ordinal())
+                        Comparator.comparingInt((Enchantment e) -> EnchantmentMeta.getSortOrder(e))
                                 .thenComparing(enchantment -> enchantment.getFullname(enchantment.getMaxLevel())
                                         .copy().withStyle(ChatFormatting.WHITE).getString())
                 ))

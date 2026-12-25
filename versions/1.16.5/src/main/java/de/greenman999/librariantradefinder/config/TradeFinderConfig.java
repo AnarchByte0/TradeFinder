@@ -236,7 +236,7 @@ public class TradeFinderConfig {
     private void sortEnchantmentsMap() {
         enchantments = enchantments.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(
-                        Comparator.comparingInt((Enchantment e) -> EnchantmentMeta.getCategory(e).ordinal())
+                        Comparator.comparingInt((Enchantment e) -> EnchantmentMeta.getSortOrder(e))
                                 .thenComparing(e -> e.getFullname(e.getMaxLevel()).copy().withStyle(ChatFormatting.WHITE).getString())
                 ))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));

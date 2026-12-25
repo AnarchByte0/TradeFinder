@@ -18,13 +18,15 @@ import java.util.Set;
 public final class EnchantmentMeta {
 
     public enum Category {
+        UNIVERSAL("tradefinderui.filter.universal", 0xFFFFD700, Items.ENCHANTED_BOOK),
         TOOL("tradefinderui.filter.tool", 0xFF55FF55, Items.NETHERITE_PICKAXE),
         WEAPON("tradefinderui.filter.weapon", 0xFFFF5555, Items.DIAMOND_SWORD),
         ARMOR("tradefinderui.filter.armor", 0xFF55AAFF, Items.DIAMOND_CHESTPLATE),
         BOW("tradefinderui.filter.bow", 0xFFFFAA00, Items.BOW),
         TRIDENT("tradefinderui.filter.trident", 0xFF00DDDD, Items.TRIDENT),
+        FISHING("tradefinderui.filter.fishing", 0xFF33BBFF, Items.FISHING_ROD),
         CURSE("tradefinderui.filter.curse", 0xFFAA55FF, Items.WITHER_SKELETON_SKULL),
-        OTHER("tradefinderui.filter.other", 0xFFAAAAAA, Items.ENCHANTED_BOOK);
+        OTHER("tradefinderui.filter.other", 0xFFAAAAAA, Items.BOOK);
 
         public final String translationKey;
         public final int color;
@@ -74,8 +76,8 @@ public final class EnchantmentMeta {
     public static Category getCategory(Enchantment enchantment) {
         String id = getPathId(enchantment);
         switch (id) {
-            case "efficiency": case "silk_touch": case "fortune": case "unbreaking": case "mending":
-                return Category.TOOL;
+            case "mending": case "unbreaking": return Category.UNIVERSAL;
+            case "efficiency": case "silk_touch": case "fortune": return Category.TOOL;
             case "sharpness": case "smite": case "bane_of_arthropods": case "knockback":
             case "fire_aspect": case "looting": case "sweeping_edge": case "breach":
             case "density": case "wind_burst":
@@ -87,9 +89,8 @@ public final class EnchantmentMeta {
             case "power": case "punch": case "flame": case "infinity":
             case "multishot": case "piercing": case "quick_charge":
                 return Category.BOW;
-            case "loyalty": case "riptide": case "channeling": case "impaling":
-            case "lure": case "luck_of_the_sea":
-                return Category.TRIDENT;
+            case "loyalty": case "riptide": case "channeling": case "impaling": return Category.TRIDENT;
+            case "lure": case "luck_of_the_sea": return Category.FISHING;
             case "binding_curse": case "vanishing_curse":
                 return Category.CURSE;
             default:
@@ -97,13 +98,34 @@ public final class EnchantmentMeta {
         }
     }
 
+    public static int getSortOrder(Enchantment enchantment) {
+        int base = getCategory(enchantment).ordinal() * 100;
+        String id = getPathId(enchantment);
+        int sub = 0;
+        switch (id) {
+            case "mending": case "efficiency": case "protection": case "power": case "loyalty": case "luck_of_the_sea":
+                sub = 0; break;
+            case "unbreaking": case "fortune":
+                sub = 1; break;
+            case "silk_touch":
+                sub = 2; break;
+            case "breach": case "density": case "wind_burst": case "aqua_affinity": case "respiration": case "multishot": case "piercing": case "quick_charge":
+                sub = 10; break;
+            case "lunge": case "swift_sneak":
+                sub = 20; break;
+            case "feather_falling": case "depth_strider": case "frost_walker": case "soul_speed":
+                sub = 30; break;
+            default:
+                sub = 0; break;
+        }
+        return base + sub;
+    }
+
     public static ItemStack getIcon(Enchantment enchantment) {
         String id = getPathId(enchantment);
         switch (id) {
-            case "mending":
-                return new ItemStack(Items.ENCHANTED_BOOK);
-            case "efficiency": case "silk_touch": case "fortune": case "unbreaking":
-                return new ItemStack(Items.DIAMOND_PICKAXE);
+            case "mending": case "unbreaking": return new ItemStack(Items.ENCHANTED_BOOK);
+            case "efficiency": case "silk_touch": case "fortune": return new ItemStack(Items.DIAMOND_PICKAXE);
             case "sharpness": case "smite": case "bane_of_arthropods": case "knockback":
             case "fire_aspect": case "looting": case "sweeping_edge":
                 return new ItemStack(Items.DIAMOND_SWORD);

@@ -16,13 +16,15 @@ import java.util.Set;
 public final class EnchantmentMeta {
 
     public enum Category {
+        UNIVERSAL("tradefinderui.filter.universal", 0xFFFFD700, Items.ENCHANTED_BOOK),
         TOOL("tradefinderui.filter.tool", 0xFF55FF55, Items.NETHERITE_PICKAXE),
         WEAPON("tradefinderui.filter.weapon", 0xFFFF5555, Items.DIAMOND_SWORD),
         ARMOR("tradefinderui.filter.armor", 0xFF55AAFF, Items.DIAMOND_CHESTPLATE),
         BOW("tradefinderui.filter.bow", 0xFFFFAA00, Items.BOW),
         TRIDENT("tradefinderui.filter.trident", 0xFF00DDDD, Items.TRIDENT),
+        FISHING("tradefinderui.filter.fishing", 0xFF33BBFF, Items.FISHING_ROD),
         CURSE("tradefinderui.filter.curse", 0xFFAA55FF, Items.WITHER_SKELETON_SKULL),
-        OTHER("tradefinderui.filter.other", 0xFFAAAAAA, Items.ENCHANTED_BOOK);
+        OTHER("tradefinderui.filter.other", 0xFFAAAAAA, Items.BOOK);
 
         public final String translationKey;
         public final int color;
@@ -70,24 +72,41 @@ public final class EnchantmentMeta {
     public static Category getCategory(Enchantment enchantment) {
         String id = getPathId(enchantment);
         return switch (id) {
-            case "efficiency", "silk_touch", "fortune", "unbreaking", "mending" -> Category.TOOL;
+            case "mending", "unbreaking" -> Category.UNIVERSAL;
+            case "efficiency", "silk_touch", "fortune" -> Category.TOOL;
             case "sharpness", "smite", "bane_of_arthropods", "knockback", "fire_aspect",
                  "looting", "sweeping_edge", "breach", "density", "wind_burst" -> Category.WEAPON;
             case "protection", "fire_protection", "blast_protection", "projectile_protection",
                  "feather_falling", "thorns", "respiration", "aqua_affinity",
                  "depth_strider", "frost_walker", "soul_speed", "swift_sneak" -> Category.ARMOR;
             case "power", "punch", "flame", "infinity", "multishot", "piercing", "quick_charge" -> Category.BOW;
-            case "loyalty", "riptide", "channeling", "impaling", "lure", "luck_of_the_sea" -> Category.TRIDENT;
+            case "loyalty", "riptide", "channeling", "impaling" -> Category.TRIDENT;
+            case "lure", "luck_of_the_sea" -> Category.FISHING;
             case "binding_curse", "vanishing_curse" -> Category.CURSE;
             default -> Category.OTHER;
         };
     }
 
+    public static int getSortOrder(Enchantment enchantment) {
+        int base = getCategory(enchantment).ordinal() * 100;
+        String id = getPathId(enchantment);
+        int sub = switch (id) {
+            case "mending", "efficiency", "protection", "power", "loyalty", "luck_of_the_sea" -> 0;
+            case "unbreaking", "fortune" -> 1;
+            case "silk_touch" -> 2;
+            case "breach", "density", "wind_burst", "aqua_affinity", "respiration", "multishot", "piercing", "quick_charge" -> 10;
+            case "lunge", "swift_sneak" -> 20;
+            case "feather_falling", "depth_strider", "frost_walker", "soul_speed" -> 30;
+            default -> 0;
+        };
+        return base + sub;
+    }
+
     public static ItemStack getIcon(Enchantment enchantment) {
         String id = getPathId(enchantment);
         return switch (id) {
-            case "mending" -> new ItemStack(Items.ENCHANTED_BOOK);
-            case "efficiency", "silk_touch", "fortune", "unbreaking" -> new ItemStack(Items.DIAMOND_PICKAXE);
+            case "mending", "unbreaking" -> new ItemStack(Items.ENCHANTED_BOOK);
+            case "efficiency", "silk_touch", "fortune" -> new ItemStack(Items.DIAMOND_PICKAXE);
             case "sharpness", "smite", "bane_of_arthropods", "knockback",
                  "fire_aspect", "looting", "sweeping_edge" -> new ItemStack(Items.DIAMOND_SWORD);
             case "breach", "density", "wind_burst" -> new ItemStack(Items.DIAMOND_SWORD);

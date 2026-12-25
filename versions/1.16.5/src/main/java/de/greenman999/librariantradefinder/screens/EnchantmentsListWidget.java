@@ -116,11 +116,13 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     private ItemStack filterIcon() {
         switch (filter) {
             case "selected": return new ItemStack(Items.SLIME_BALL);
+            case "universal": return EnchantmentMeta.Category.UNIVERSAL.getIcon();
             case "tool": return EnchantmentMeta.Category.TOOL.getIcon();
             case "weapon": return EnchantmentMeta.Category.WEAPON.getIcon();
             case "armor": return EnchantmentMeta.Category.ARMOR.getIcon();
             case "bow": return EnchantmentMeta.Category.BOW.getIcon();
             case "trident": return EnchantmentMeta.Category.TRIDENT.getIcon();
+            case "fishing": return EnchantmentMeta.Category.FISHING.getIcon();
             case "curse": return EnchantmentMeta.Category.CURSE.getIcon();
             case "treasure": return new ItemStack(Items.EMERALD);
             default: return new ItemStack(Items.BOOK);
@@ -130,12 +132,14 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     private void cycleFilter() {
         switch (filter) {
             case "all": filter = "selected"; break;
-            case "selected": filter = "tool"; break;
+            case "selected": filter = "universal"; break;
+            case "universal": filter = "tool"; break;
             case "tool": filter = "weapon"; break;
             case "weapon": filter = "armor"; break;
             case "armor": filter = "bow"; break;
             case "bow": filter = "trident"; break;
-            case "trident": filter = "curse"; break;
+            case "trident": filter = "fishing"; break;
+            case "fishing": filter = "curse"; break;
             case "curse": filter = "treasure"; break;
             default: filter = "all"; break;
         }
@@ -169,11 +173,13 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
         if ("treasure".equals(filter)) return EnchantmentMeta.isDoublePriceTreasure(enchantment);
         EnchantmentMeta.Category cat = EnchantmentMeta.getCategory(enchantment);
         switch (filter) {
+            case "universal": return cat == EnchantmentMeta.Category.UNIVERSAL;
             case "tool": return cat == EnchantmentMeta.Category.TOOL;
             case "weapon": return cat == EnchantmentMeta.Category.WEAPON;
             case "armor": return cat == EnchantmentMeta.Category.ARMOR;
             case "bow": return cat == EnchantmentMeta.Category.BOW;
             case "trident": return cat == EnchantmentMeta.Category.TRIDENT;
+            case "fishing": return cat == EnchantmentMeta.Category.FISHING;
             case "curse": return cat == EnchantmentMeta.Category.CURSE;
             default: return true;
         }

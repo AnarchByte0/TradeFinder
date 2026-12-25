@@ -30,7 +30,7 @@ GAME_VERSIONS_MAP = {
     "26.4.1": ["26.4", "26.4.1"],
 }
 
-JAR_RE = re.compile(r"^tradefinder-(.+?)-(\d+\.\d+(?:\.\d+)?)\.jar$")
+JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)-(neoforge-)?(.+?)\.jar$")
 
 
 def api_json(method, path, token, payload=None):
@@ -98,8 +98,16 @@ def main():
     if readme_path and os.path.isfile(readme_path):
         with open(readme_path, "r", encoding="utf-8") as f:
             readme = f.read()
-        print(f"Syncing Modrinth project body from {readme_path} ({len(readme)} chars)...")
-        api_json("PATCH", f"/project/{project_id}", token, {"body": readme})
+        print(f"Syncing Modrinth project body & summary from {readme_path} ({len(readme)} chars)...")
+        api_json(
+            "PATCH",
+            f"/project/{project_id}",
+            token,
+            {
+                "body": readme,
+                "description": "Client-side Fabric & NeoForge mod to find Librarian Villager trades with icons, presets, auto-buy, and 16 languages.",
+            },
+        )
 
     existing = api_json("GET", f"/project/{project_id}/version", token) or []
     existing_numbers = {v.get("version_number") for v in existing}
@@ -119,8 +127,10 @@ def main():
         if not m:
             print(f"Skipping unrecognized file: {filename}")
             continue
-        mod_ver, mc_ver = m.group(1), m.group(2)
-        version_number = f"{mod_ver}-{mc_ver}"
+        mod_ver, loader_prefix, mc_ver = m.group(1), m.group(2), m.group(3)
+        is_neoforge = bool(loader_prefix)
+        loader = "neoforge" if is_neoforge else "fabric"
+        version_number = f"{mod_ver}-neoforge-{mc_ver}" if is_neoforge else f"{mod_ver}-{mc_ver}"
         if version_number in existing_numbers:
             print(f"SKIP (already published): {version_number}")
             skipped += 1
@@ -130,22 +140,33 @@ def main():
         if changelog_override:
             changelog = changelog_override
         elif release_tag:
-            changelog = f"Release {release_tag} for Minecraft {mc_ver}.\n\nSee GitHub Release for details: https://github.com/AnarchByte0/TradeFinder/releases/tag/{release_tag}"
+            changelog = f"Release {release_tag} ({loader.title()}) for Minecraft {mc_ver}.\n\nSee GitHub Release for details: https://github.com/AnarchByte0/TradeFinder/releases/tag/{release_tag}"
         else:
-            changelog = f"TradeFinder {mod_ver} for Minecraft {mc_ver}."
+            changelog = f"TradeFinder {mod_ver} ({loader.title()}) for Minecraft {mc_ver}."
+
+        deps = (
+            []
+            if is_neoforge
+            else [
+                {"project_id": "P7dR8mSH", "dependency_type": "required"},
+                {"project_id": "mOgUt4GM", "dependency_type": "optional"},
+            ]
+        )
+        display_name = (
+            f"TradeFinder {mod_ver} [NeoForge] (MC {mc_ver})"
+            if is_neoforge
+            else f"TradeFinder {mod_ver} (MC {mc_ver})"
+        )
 
         meta = {
             "project_id": project_id,
-            "name": f"TradeFinder {mod_ver} (MC {mc_ver})",
+            "name": display_name,
             "version_number": version_number,
             "changelog": changelog,
-            "dependencies": [
-                {"project_id": "P7dR8mSH", "dependency_type": "required"},
-                {"project_id": "mOgUt4GM", "dependency_type": "optional"},
-            ],
+            "dependencies": deps,
             "game_versions": game_versions,
             "version_type": "release",
-            "loaders": ["fabric"],
+            "loaders": [loader],
             "featured": True,
             "file_parts": ["file"],
             "primary_file": "file",

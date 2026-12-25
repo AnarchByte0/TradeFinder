@@ -138,5 +138,19 @@
     "tradefinderui.tooltip.right-click-minmax": "Rechtsklick: MAX. Stufe & MIN. Preis aktivieren",
     "tradefinderui.search.clear": "Suche & Filter zurücksetzen",
     "tradefinderui.preset.cycle": "Gespeicherte Presets durchschalten",
-    "tradefinderui.preset.cycle.empty": "Noch keine Presets gespeichert."
+    "tradefinderui.preset.cycle.empty": "Noch keine Presets gespeichert.",
+    "librarian-trade-finder.actionbar.status.buy": "Kaufe Handel automatisch...",
+    "librarian-trade-finder.actionbar.no-book": "kein Buch",
+    "librarian-trade-finder.autobuy.success": "Automatisch 1 verzaubertes Buch gekauft, um den Handel zu fixieren!",
+    "librarian-trade-finder.autobuy.missing-items": "Auto-Kauf übersprungen: nicht genug Smaragde oder Bücher im Inventar.",
+    "librarian-trade-finder.autobuy.timeout": "Auto-Kauf abgebrochen: Zeitüberschreitung beim Öffnen des Handelsfensters.",
+    "librarian-trade-finder.autodisconnect.reason": "TradeFinder: Passender Handel gefunden!",
+    "tradefinderui.options.short.autobuy": "Auto-Kauf: %s",
+    "tradefinderui.options.auto-buy.tooltip": "Kauft automatisch 1 verzaubertes Buch bei einem Treffer, um den Handel zu fixieren.",
+    "tradefinderui.options.short.autodc": "Auto-DC: %s",
+    "tradefinderui.options.auto-disconnect.tooltip": "Trennt automatisch die Verbindung zum Server, nachdem ein passender Handel gefunden wurde.",
+    "tradefinderui.options.delay": "Verzög.",
+    "tradefinderui.options.delay.tooltip": "Verzögerung zwischen Aktionen in Ticks (0 = am schnellsten, 20 Ticks = 1s, max. 100).",
+    "commands.tradefinder.help.delay": "/tf delay <0-100> — Verzögerung in Ticks setzen",
+    "commands.tradefinder.delay.set": "Aktionsverzögerung auf %s Tick(s) gesetzt."
 }

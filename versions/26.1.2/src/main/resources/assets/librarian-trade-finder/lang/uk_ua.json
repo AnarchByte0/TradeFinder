@@ -138,5 +138,19 @@
     "tradefinderui.tooltip.right-click-minmax": "ПКМ: увімкнути з МАКС. рівнем і МІН. ціною",
     "tradefinderui.search.clear": "Очистити пошук і скинути фільтр",
     "tradefinderui.preset.cycle": "Перемкнути збережений пресет",
-    "tradefinderui.preset.cycle.empty": "Збережених пресетів ще немає."
+    "tradefinderui.preset.cycle.empty": "Збережених пресетів ще немає.",
+    "librarian-trade-finder.actionbar.status.buy": "авто-купівля торгу...",
+    "librarian-trade-finder.actionbar.no-book": "без книги",
+    "librarian-trade-finder.autobuy.success": "Автоматично куплено 1 книгу для фіксації торгів бібліотекаря!",
+    "librarian-trade-finder.autobuy.missing-items": "Авто-купівлю пропущено: недостатньо смарагдів або книг в інвентарі.",
+    "librarian-trade-finder.autobuy.timeout": "Час очікування вікна торгівлі для авто-купівлі вийшов.",
+    "librarian-trade-finder.autodisconnect.reason": "TradeFinder: потрібний торг знайдено!",
+    "tradefinderui.options.short.autobuy": "Купівля: %s",
+    "tradefinderui.options.auto-buy.tooltip": "Автоматично купувати 1 зачаровану книгу при знаходці, щоб зафіксувати професію бібліотекаря.",
+    "tradefinderui.options.short.autodc": "Вихід: %s",
+    "tradefinderui.options.auto-disconnect.tooltip": "Автоматично відключатися від сервера після знаходження (та купівлі) потрібного торгу.",
+    "tradefinderui.options.delay": "Затримка",
+    "tradefinderui.options.delay.tooltip": "Затримка між діями в тіках (0 = макс. швидкість, 20 тіків = 1с, макс. 100).",
+    "commands.tradefinder.help.delay": "/tf delay <0-100> — Встановити затримку між діями в тіках",
+    "commands.tradefinder.delay.set": "Затримку між діями встановлено на %s тік(ів)."
 }

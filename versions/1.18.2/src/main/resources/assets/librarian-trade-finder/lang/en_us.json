@@ -138,5 +138,19 @@
     "tradefinderui.tooltip.right-click-minmax": "Right-click: enable with MAX level & MIN price",
     "tradefinderui.search.clear": "Clear search & reset filter",
     "tradefinderui.preset.cycle": "Cycle through saved presets",
-    "tradefinderui.preset.cycle.empty": "No saved presets yet."
+    "tradefinderui.preset.cycle.empty": "No saved presets yet.",
+    "librarian-trade-finder.actionbar.status.buy": "auto-buying trade...",
+    "librarian-trade-finder.actionbar.no-book": "no book",
+    "librarian-trade-finder.autobuy.success": "Auto-bought 1 enchanted book to lock the librarian's trades!",
+    "librarian-trade-finder.autobuy.missing-items": "Auto-buy skipped: not enough emeralds or books in inventory.",
+    "librarian-trade-finder.autobuy.timeout": "Auto-buy timed out waiting for the trading screen.",
+    "librarian-trade-finder.autodisconnect.reason": "TradeFinder: Matching trade found!",
+    "tradefinderui.options.short.autobuy": "Auto-Buy: %s",
+    "tradefinderui.options.auto-buy.tooltip": "Automatically buy 1 enchanted book when a match is found to lock the librarian's trades.",
+    "tradefinderui.options.short.autodc": "Auto-DC: %s",
+    "tradefinderui.options.auto-disconnect.tooltip": "Automatically disconnect from the server after finding (and buying) a matching trade.",
+    "tradefinderui.options.delay": "Delay",
+    "tradefinderui.options.delay.tooltip": "Delay between actions in ticks (0 = fastest, 20 ticks = 1s, max 100).",
+    "commands.tradefinder.help.delay": "/tf delay <0-100> — Set action delay in ticks",
+    "commands.tradefinder.delay.set": "Set action delay to %s tick(s)."
 }

@@ -57,6 +57,7 @@ public class Commands {
         source.sendFeedback(Component.translatable("commands.tradefinder.help.best").withStyle(ChatFormatting.GRAY));
         source.sendFeedback(Component.translatable("commands.tradefinder.help.preset").withStyle(ChatFormatting.GRAY));
         source.sendFeedback(Component.translatable("commands.tradefinder.help.minmax").withStyle(ChatFormatting.GRAY));
+        source.sendFeedback(Component.translatable("commands.tradefinder.help.delay").withStyle(ChatFormatting.GRAY));
         source.sendFeedback(Component.translatable("commands.tradefinder.help.status").withStyle(ChatFormatting.GRAY));
         source.sendFeedback(Component.translatable("commands.tradefinder.help.stop").withStyle(ChatFormatting.GRAY));
         source.sendFeedback(Component.translatable("commands.tradefinder.help.keys",
@@ -129,6 +130,15 @@ public class Commands {
                         openConfig();
                         return 1;
                     }))
+                    .then(literal("delay")
+                        .then(argument("ticks", IntegerArgumentType.integer(0, 100)).executes(context -> {
+                            int ticks = IntegerArgumentType.getInteger(context, "ticks");
+                            getConfig().actionDelayTicks = ticks;
+                            getConfig().slowMode = ticks > 0;
+                            getConfig().save();
+                            context.getSource().sendFeedback(Component.translatable("commands.tradefinder.delay.set", ticks).withStyle(ChatFormatting.GREEN));
+                            return 1;
+                        })))
                     .then(literal("minmax").executes(context -> {
                         int count = getConfig().applyMinPriceMaxLevelToSelected();
                         if (count > 0) {

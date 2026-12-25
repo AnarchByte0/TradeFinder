@@ -43,7 +43,7 @@ public class ClientConnectionMixin {
     private void onChannelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet, CallbackInfo ci) {
         if (packet instanceof ClientboundOpenScreenPacket) {
             ClientboundOpenScreenPacket openScreenS2CPacket = (ClientboundOpenScreenPacket) packet;
-            if (openScreenS2CPacket.getType() == MenuType.MERCHANT && !(TradeFinder.state.equals(TradeState.IDLE))) {
+            if (openScreenS2CPacket.getType() == MenuType.MERCHANT && !(TradeFinder.state.equals(TradeState.IDLE) || TradeFinder.state.equals(TradeState.BUY))) {
                 Minecraft.getInstance().execute(() -> {
                     ClientPacketListener networkHandler = Minecraft.getInstance().getConnection();
                     if (networkHandler != null) {
@@ -55,16 +55,21 @@ public class ClientConnectionMixin {
         } else if (packet instanceof ClientboundMerchantOffersPacket && TradeFinder.state.equals(TradeState.WAITING_FOR_PACKET)) {
             ClientboundMerchantOffersPacket setTradeOffersS2CPacket = (ClientboundMerchantOffersPacket) packet;
             TradeFinder.tries++;
+            Component seenBookSummary = null;
+            int offerIdx = 0;
+            int firstMatchOfferIdx = -1;
             List<FoundTrade> matches = new ArrayList<FoundTrade>();
             for (MerchantOffer tradeOffer : setTradeOffersS2CPacket.getOffers()) {
+                int curOfferIdx = offerIdx++;
                 if (!tradeOffer.getResult().getItem().equals(Items.ENCHANTED_BOOK)) continue;
                 for (Map.Entry<Enchantment, Integer> enchantmentEntry : EnchantmentHelper.getEnchantments(tradeOffer.getResult()).entrySet()) {
                     Enchantment enchantment = enchantmentEntry.getKey();
                     int level = enchantmentEntry.getValue();
+                    if (seenBookSummary == null) { seenBookSummary = enchantment.getFullname(level).copy().withStyle(ChatFormatting.YELLOW).append(new TextComponent(" (" + tradeOffer.getCostA().getCount() + ")").withStyle(ChatFormatting.GREEN)); }
                     int maxBookPrice;
                     int minLevel;
                     if (TradeFinder.searchAll) {
-                        TradeFinderConfig.EnchantmentOption enchantmentOption = LibrarianTradeFinder.getConfig().enchantments.get(enchantment);
+                        TradeFinderConfig.EnchantmentOption enchantmentOption = LibrarianTradeFinder.getConfig().findOptionByEnchantment(enchantment);
                         if (enchantmentOption == null || !enchantmentOption.isEnabled()) continue;
                         maxBookPrice = enchantmentOption.getMaxPrice();
                         minLevel = enchantmentOption.getLevel();
@@ -75,12 +80,14 @@ public class ClientConnectionMixin {
                         maxBookPrice = TradeFinder.maxBookPrice;
                         minLevel = TradeFinder.minLevel;
                     }
-                    if (tradeOffer.getBaseCostA().getCount() <= maxBookPrice && level >= minLevel) {
-                        matches.add(new FoundTrade(enchantment, level, tradeOffer.getBaseCostA().getCount(), tradeOffer.getCostB().getCount()));
+                    if (tradeOffer.getCostA().getCount() <= maxBookPrice && level >= minLevel) {
+                        if (firstMatchOfferIdx < 0) firstMatchOfferIdx = curOfferIdx;
+                        matches.add(new FoundTrade(enchantment, level, tradeOffer.getCostA().getCount(), tradeOffer.getCostB().getCount()));
                     }
                 }
             }
 
+            TradeFinder.lastRolledTrade = seenBookSummary != null ? seenBookSummary : new TranslatableComponent("librarian-trade-finder.actionbar.no-book").withStyle(ChatFormatting.DARK_GRAY);
             boolean found = false;
             if (!matches.isEmpty()) {
                 if (!TradeFinder.searchAll || !LibrarianTradeFinder.getConfig().matchAllSelected) {
@@ -108,7 +115,10 @@ public class ClientConnectionMixin {
             }
 
             if (found) {
-                reportFound(matches);
+                int attempts = TradeFinder.tries;
+                TradeFinder.targetBuyOfferIndex = firstMatchOfferIdx;
+                TradeFinderConfig cfg = LibrarianTradeFinder.getConfig();
+                if (cfg.autoBuy) { TradeFinder.state = TradeState.WAITING_TO_BUY; reportFound(matches, attempts, false); } else { TradeFinder.stop(); reportFound(matches, attempts, cfg.autoDisconnect); }
             } else {
                 int max = LibrarianTradeFinder.getConfig().maxTries;
                 if (max > 0 && TradeFinder.tries >= max) {
@@ -124,9 +134,7 @@ public class ClientConnectionMixin {
     }
 
     @Unique
-    private void reportFound(List<FoundTrade> matches) {
-        int attempts = TradeFinder.tries;
-        TradeFinder.stop();
+    private void reportFound(List<FoundTrade> matches, int attempts, boolean shouldDisconnect) {
 
         Minecraft.getInstance().execute(() -> {
             Minecraft mc = Minecraft.getInstance();
@@ -148,9 +156,8 @@ public class ClientConnectionMixin {
             }
             HudUtils.chatMessage(msg.withStyle(ChatFormatting.GREEN));
 
-            if (LibrarianTradeFinder.getConfig().playSoundOnFound) {
-                mc.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
-            }
+            if (LibrarianTradeFinder.getConfig().playSoundOnFound) { mc.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f); }
+            if (shouldDisconnect) { TradeFinder.disconnectAfterFound(); }
         });
     }
 

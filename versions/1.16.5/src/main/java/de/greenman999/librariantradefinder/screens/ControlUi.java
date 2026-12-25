@@ -31,12 +31,14 @@ import java.util.Set;
 public class ControlUi extends Screen {
 
     private static final ItemStack ICON_OPTIONS = new ItemStack(Items.COMPARATOR);
+    private static final ItemStack ICON_DELAY = new ItemStack(Items.CLOCK);
     private static final ItemStack ICON_MAX_TRIES = new ItemStack(Items.NAME_TAG);
     private static final ItemStack ICON_QUICK = new ItemStack(Items.NETHER_STAR);
     private static final ItemStack ICON_CUSTOM = new ItemStack(Items.WRITABLE_BOOK);
 
     private final Screen parent;
     private EnchantmentsListWidget enchantmentsListWidget;
+    private EditBox delayField;
     private EditBox maxTriesField;
     private EditBox presetNameField;
 
@@ -61,24 +63,31 @@ public class ControlUi extends Screen {
         Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_OPTIONS, rx + 2, 4);
         GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.options.title"), rx + 21, 9, 0xFFFFFFFF);
 
-        GuiComponent.fill(context, rx, 87, rx + hw - 42, 105, 0x55222222);
-        GrayButtonWidget.drawBorder(context, rx, 87, hw - 42, 18, 0x55FFFFFF);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_MAX_TRIES, rx + 2, 88);
-        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.options.max-tries"), rx + 20, 92, 0xFFFFFFFF);
+                int rx2_lbl = rx + hw + 4;
+        int hw2_lbl = rw - hw - 4;
+        GuiComponent.fill(context, rx2_lbl, 44, rx2_lbl + hw2_lbl - 34, 62, 0x55222222);
+        GrayButtonWidget.drawBorder(context, rx2_lbl, 44, hw2_lbl - 34, 18, 0x55FFFFFF);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_DELAY, rx2_lbl + 2, 45);
+        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.options.delay"), rx2_lbl + 20, 49, 0xFFFFFFFF);
 
-        GuiComponent.fill(context, rx, 110, rx + rw, 125, 0xCC1E2820);
-        GrayButtonWidget.drawBorder(context, rx, 110, rw, 15, 0x5555FF55);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_QUICK, rx + 2, 109);
-        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.quick-presets.title"), rx + 21, 114, 0xFFAAFFAA);
+        GuiComponent.fill(context, rx, 104, rx + hw - 42, 122, 0x55222222);
+        GrayButtonWidget.drawBorder(context, rx, 104, hw - 42, 18, 0x55FFFFFF);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_MAX_TRIES, rx + 2, 105);
+        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.options.max-tries"), rx + 20, 109, 0xFFFFFFFF);
 
-        GuiComponent.fill(context, rx, 192, rx + rw, 207, 0xCC22202E);
-        GrayButtonWidget.drawBorder(context, rx, 192, rw, 15, 0x55AAAADD);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_CUSTOM, rx + 2, 191);
-        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.custom-presets.title"), rx + 21, 196, 0xFFD0D8FF);
+        GuiComponent.fill(context, rx, 126, rx + rw, 141, 0xCC1E2820);
+        GrayButtonWidget.drawBorder(context, rx, 126, rw, 15, 0x5555FF55);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_QUICK, rx + 2, 125);
+        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.quick-presets.title"), rx + 21, 130, 0xFFAAFFAA);
+
+        GuiComponent.fill(context, rx, 205, rx + rw, 220, 0xCC22202E);
+        GrayButtonWidget.drawBorder(context, rx, 205, rw, 15, 0x55AAAADD);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_CUSTOM, rx + 2, 204);
+        GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.custom-presets.title"), rx + 21, 222, 0xFFD0D8FF);
 
         
         // Live Status & Controls panel
-        int statusY = 232;
+        int statusY = 244;
         int statusH = (this.height - 28) - statusY;
         if (statusH >= 34) {
             fill(context, rx, statusY, rx + rw, statusY + statusH, 0x66161820);
@@ -141,7 +150,7 @@ public class ControlUi extends Screen {
         int hw2 = rw - hw - 4;
 
         addWidget(GrayButtonWidget.builder(new TranslatableComponent("tradefinderui.buttons.save"), b -> {
-                    syncMaxTriesFromField();
+                    syncNumericFields();
                     if (this.minecraft != null) this.minecraft.setScreen(this.parent);
                     LibrarianTradeFinder.getConfig().save();
                 })
@@ -152,7 +161,7 @@ public class ControlUi extends Screen {
                 .id(0)
                 .build());
         addWidget(GrayButtonWidget.builder(new TranslatableComponent("tradefinderui.buttons.start").withStyle(ChatFormatting.GREEN), b -> {
-                    syncMaxTriesFromField();
+                    syncNumericFields();
                     if (TradeFinder.villager == null || TradeFinder.lecternPos == null) {
                         HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
                         if (this.minecraft != null) this.minecraft.setScreen(this.parent);
@@ -195,7 +204,7 @@ public class ControlUi extends Screen {
                     cfg.legitMode = !cfg.legitMode;
                     if (!cfg.legitMode) cfg.slowMode = false;
                     updateButtonTexts();
-                }).bounds(rx, 45, hw, 18).color(toggleColor(cfg.legitMode)).borderColor(toggleBorder(cfg.legitMode))
+                }).bounds(rx, 44, hw, 18).color(toggleColor(cfg.legitMode)).borderColor(toggleBorder(cfg.legitMode))
                 .icon(new ItemStack(Items.COMPASS)).id(4).tooltip(new TranslatableComponent("tradefinderui.options.legit-mode.tooltip")).build());
         addWidget(GrayButtonWidget.builder(getShortToggle("tradefinderui.options.short.slow", cfg.slowMode), b -> {
                     cfg.slowMode = !cfg.slowMode;
@@ -206,40 +215,62 @@ public class ControlUi extends Screen {
         addWidget(GrayButtonWidget.builder(getShortToggle("tradefinderui.options.short.sound", cfg.playSoundOnFound), b -> {
                     cfg.playSoundOnFound = !cfg.playSoundOnFound;
                     updateButtonTexts();
-                }).bounds(rx, 66, hw, 18).color(toggleColor(cfg.playSoundOnFound)).borderColor(toggleBorder(cfg.playSoundOnFound))
+                }).bounds(rx, 64, hw, 18).color(toggleColor(cfg.playSoundOnFound)).borderColor(toggleBorder(cfg.playSoundOnFound))
                 .icon(new ItemStack(Items.NOTE_BLOCK)).id(6).tooltip(new TranslatableComponent("tradefinderui.options.play-sound.tooltip")).build());
         addWidget(GrayButtonWidget.builder(getMatchModeText(), b -> {
                     cfg.matchAllSelected = !cfg.matchAllSelected;
                     updateButtonTexts();
-                }).bounds(rx2, 66, hw2, 18).color(0x55242430).borderColor(cfg.matchAllSelected ? 0x88FFAA00 : 0x6655FF55)
+                }).bounds(rx2, 64, hw2, 18).color(0x55242430).borderColor(cfg.matchAllSelected ? 0x88FFAA00 : 0x6655FF55)
                 .icon(new ItemStack(Items.HOPPER)).id(7).tooltip(new TranslatableComponent("tradefinderui.options.match-all.tooltip")).build());
 
-        maxTriesField = new EditBox(Minecraft.getInstance().font, rx + hw - 40, 87, 40, 18, new TranslatableComponent("tradefinderui.options.max-tries"));
+                this.addButton(GrayButtonWidget.builder(getShortToggle("tradefinderui.options.short.autobuy", LibrarianTradeFinder.getConfig().autoBuy), (b) -> {
+                    LibrarianTradeFinder.getConfig().autoBuy = !LibrarianTradeFinder.getConfig().autoBuy;
+                    updateButtonTexts();
+                })
+                .bounds(rx, 84, hw, 18)
+                .color(toggleColor(LibrarianTradeFinder.getConfig().autoBuy))
+                .borderColor(toggleBorder(LibrarianTradeFinder.getConfig().autoBuy))
+                .icon(new ItemStack(Items.EMERALD))
+                .id(19)
+                .build());
+
+        this.addButton(GrayButtonWidget.builder(getShortToggle("tradefinderui.options.short.autodc", LibrarianTradeFinder.getConfig().autoDisconnect), (b) -> {
+                    LibrarianTradeFinder.getConfig().autoDisconnect = !LibrarianTradeFinder.getConfig().autoDisconnect;
+                    updateButtonTexts();
+                })
+                .bounds(rx2, 84, hw2, 18)
+                .color(toggleColor(LibrarianTradeFinder.getConfig().autoDisconnect))
+                .borderColor(toggleBorder(LibrarianTradeFinder.getConfig().autoDisconnect))
+                .icon(new ItemStack(Items.OAK_DOOR))
+                .id(20)
+                .build());
+
+        maxTriesField = new EditBox(Minecraft.getInstance().font, rx + hw - 40, 104, 40, 18, new TranslatableComponent("tradefinderui.options.max-tries"));
         maxTriesField.setMaxLength(6);
         maxTriesField.setValue(String.valueOf(cfg.maxTries));
-        maxTriesField.setResponder(s -> syncMaxTriesFromField());
+        maxTriesField.setResponder(s -> syncNumericFields());
         addWidget(maxTriesField);
 
         addWidget(GrayButtonWidget.builder(new TranslatableComponent("tradefinderui.options.auto-detect"), b -> {
                     if (!TradeFinder.autoDetect()) {
                         HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.select.no-librarian-found"));
                     }
-                }).bounds(rx2, 87, hw2, 18).color(0x55203044).borderColor(0x6655AAFF)
+                }).bounds(rx2, 104, hw2, 18).color(0x55203044).borderColor(0x6655AAFF)
                 .icon(new ItemStack(Items.COMPASS)).id(8).tooltip(new TranslatableComponent("tradefinderui.options.auto-detect.tooltip")).build());
 
-        addQuickPresetButton(12, rx, 127, hw, "mending", "tradefinderui.quick-preset.mending", Items.ENCHANTED_BOOK);
-        addQuickPresetButton(13, rx2, 127, hw2, "tools", "tradefinderui.quick-preset.tools", Items.NETHERITE_PICKAXE);
-        addQuickPresetButton(14, rx, 148, hw, "armor", "tradefinderui.quick-preset.armor", Items.NETHERITE_CHESTPLATE);
-        addQuickPresetButton(15, rx2, 148, hw2, "sword", "tradefinderui.quick-preset.sword", Items.NETHERITE_SWORD);
-        addQuickPresetButton(16, rx, 169, hw, "bow", "tradefinderui.quick-preset.bow", Items.BOW);
-        addQuickPresetButton(17, rx2, 169, hw2, "trident_mace", "tradefinderui.quick-preset.trident_mace", Items.TRIDENT);
+        addQuickPresetButton(12, rx, 143, hw, "mending", "tradefinderui.quick-preset.mending", Items.ENCHANTED_BOOK);
+        addQuickPresetButton(13, rx2, 143, hw2, "tools", "tradefinderui.quick-preset.tools", Items.NETHERITE_PICKAXE);
+        addQuickPresetButton(14, rx, 163, hw, "armor", "tradefinderui.quick-preset.armor", Items.NETHERITE_CHESTPLATE);
+        addQuickPresetButton(15, rx2, 163, hw2, "sword", "tradefinderui.quick-preset.sword", Items.NETHERITE_SWORD);
+        addQuickPresetButton(16, rx, 183, hw, "bow", "tradefinderui.quick-preset.bow", Items.BOW);
+        addQuickPresetButton(17, rx2, 183, hw2, "trident_mace", "tradefinderui.quick-preset.trident_mace", Items.TRIDENT);
 
                 int btnCycleW = 16;
         int btnSaveW = 46;
         int btnLoadW = 46;
         int btnDelW = 18;
         int presetFieldWidth = Math.max(32, rw - btnCycleW - btnSaveW - btnLoadW - btnDelW - 8);
-        presetNameField = new EditBox(Minecraft.getInstance().font, rx, 209, presetFieldWidth, 18, new TranslatableComponent("tradefinderui.preset.name"));
+        presetNameField = new EditBox(Minecraft.getInstance().font, rx, 222, presetFieldWidth, 18, new TranslatableComponent("tradefinderui.preset.name"));
         presetNameField.setMaxLength(32);
         presetNameField.setValue("default");
         addWidget(presetNameField);
@@ -255,7 +286,7 @@ public class ControlUi extends Screen {
                     int idx = keys.indexOf(cur);
                     presetNameField.setValue(keys.get((idx + 1) % keys.size()));
                 })
-                .bounds(btnX, 209, btnCycleW, 18)
+                .bounds(btnX, 222, btnCycleW, 18)
                 .color(0x55222238)
                 .borderColor(0x55AAAADD)
                 .id(18)
@@ -267,7 +298,7 @@ public class ControlUi extends Screen {
                         cfg.savePreset(name);
                         HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.preset.saved", name));
                     }
-                }).bounds(btnX, 209, btnSaveW, 18).color(0x55183820).borderColor(0x5555FF55).icon(new ItemStack(Items.WRITABLE_BOOK)).id(9).build());
+                }).bounds(btnX, 222, btnSaveW, 18).color(0x55183820).borderColor(0x5555FF55).icon(new ItemStack(Items.WRITABLE_BOOK)).id(9).build());
         addWidget(GrayButtonWidget.builder(new TranslatableComponent("tradefinderui.preset.load"), b -> {
                     String name = presetNameField.getValue().trim();
                     if (!name.isEmpty()) {
@@ -278,7 +309,7 @@ public class ControlUi extends Screen {
                             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.preset.not-found", name));
                         }
                     }
-                }).bounds(btnX + btnSaveW + 2, 209, btnLoadW, 18).color(0x55202840).borderColor(0x5555AAFF).icon(new ItemStack(Items.BOOK)).id(10).build());
+                }).bounds(btnX + btnSaveW + 2, 222, btnLoadW, 18).color(0x55202840).borderColor(0x5555AAFF).icon(new ItemStack(Items.BOOK)).id(10).build());
         addWidget(GrayButtonWidget.builder(new TextComponent("X").withStyle(ChatFormatting.RED), b -> {
                     String name = presetNameField.getValue().trim();
                     if (!name.isEmpty()) {
@@ -288,7 +319,7 @@ public class ControlUi extends Screen {
                             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.preset.not-found", name));
                         }
                     }
-                }).bounds(btnX + btnSaveW + 2 + btnLoadW + 2, 209, btnDelW, 18).color(0x55402020).borderColor(0x55FF5555).id(11)
+                }).bounds(btnX + btnSaveW + 2 + btnLoadW + 2, 222, btnDelW, 18).color(0x55402020).borderColor(0x55FF5555).id(11)
                 .tooltip(new TranslatableComponent("tradefinderui.preset.delete")).build());
 
         super.init();
@@ -342,11 +373,18 @@ public class ControlUi extends Screen {
         }
     }
 
-    private void syncMaxTriesFromField() {
-        if (maxTriesField == null) return;
-        String val = maxTriesField.getValue();
-        if (val.isEmpty()) { LibrarianTradeFinder.getConfig().maxTries = 0; return; }
-        try { LibrarianTradeFinder.getConfig().maxTries = Math.max(0, Integer.parseInt(val)); } catch (NumberFormatException ignored) {}
+    private void syncNumericFields() {
+        if (maxTriesField != null) {
+            String val = maxTriesField.getValue();
+            if (val.isEmpty()) { LibrarianTradeFinder.getConfig().maxTries = 0; }
+            else { try { LibrarianTradeFinder.getConfig().maxTries = Math.max(0, Integer.parseInt(val)); } catch (NumberFormatException ignored) {} }
+        }
+        if (delayField != null) {
+            String val = delayField.getValue();
+            if (val.isEmpty()) { LibrarianTradeFinder.getConfig().actionDelayTicks = 0; }
+            else { try { LibrarianTradeFinder.getConfig().actionDelayTicks = Math.max(0, Math.min(100, Integer.parseInt(val))); } catch (NumberFormatException ignored) {} }
+            LibrarianTradeFinder.getConfig().slowMode = LibrarianTradeFinder.getConfig().actionDelayTicks > 0;
+        }
     }
 
     private void updateButtonTexts() {
@@ -413,13 +451,14 @@ public class ControlUi extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        boolean delayFocused = delayField != null && delayField.isMouseOver(mouseX, mouseY);
         boolean maxTriesFocused = maxTriesField != null && maxTriesField.isMouseOver(mouseX, mouseY);
         boolean presetFocused = presetNameField != null && presetNameField.isMouseOver(mouseX, mouseY);
         boolean searchFocused = enchantmentsListWidget != null && enchantmentsListWidget.searchField.isMouseOver(mouseX, mouseY);
         if (maxTriesField != null) maxTriesField.setFocus(maxTriesFocused);
         if (presetNameField != null) presetNameField.setFocus(presetFocused);
         if (enchantmentsListWidget != null) enchantmentsListWidget.searchField.setFocus(searchFocused);
-        if (maxTriesFocused || presetFocused || searchFocused) { clearEntryFocus(); return true; }
+        if (delayFocused || maxTriesFocused || presetFocused || searchFocused) { clearEntryFocus(); return true; }
         boolean entryFieldClicked = false;
         if (enchantmentsListWidget != null) {
             for (EnchantmentEntry entry : enchantmentsListWidget.children()) {
@@ -445,7 +484,7 @@ public class ControlUi extends Screen {
 
     @Override
     public void onClose() {
-        syncMaxTriesFromField();
+        syncNumericFields();
         LibrarianTradeFinder.getConfig().save();
         super.onClose();
     }

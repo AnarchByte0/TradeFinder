@@ -37,9 +37,13 @@ public class TradeFinderConfig {
     public boolean slowMode = false;
     public boolean playSoundOnFound = true;
     public boolean matchAllSelected = false;
+    public boolean autoBuy = false;
+    public boolean autoDisconnect = false;
+    public int actionDelayTicks = 0;
     public int maxTries = 0;
 
     public HashMap<Enchantment, EnchantmentOption> enchantments = new HashMap<Enchantment, EnchantmentOption>();
+    public final HashMap<String, EnchantmentOption> enchantmentsById = new HashMap<String, EnchantmentOption>();
     public LinkedHashMap<String, LinkedHashMap<String, EnchantmentOption>> presets = new LinkedHashMap<String, LinkedHashMap<String, EnchantmentOption>>();
 
     private final HashMap<String, EnchantmentOption> enchantmentConfigs = new HashMap<String, EnchantmentOption>();
@@ -56,7 +60,10 @@ public class TradeFinderConfig {
             json.addProperty("preventAxeBreaking", preventAxeBreaking);
             json.addProperty("tpToVillager", tpToVillager);
             json.addProperty("legitMode", legitMode);
-            json.addProperty("slowMode", slowMode);
+            json.addProperty("slowMode", actionDelayTicks > 0);
+            json.addProperty("autoBuy", autoBuy);
+            json.addProperty("autoDisconnect", autoDisconnect);
+            json.addProperty("actionDelayTicks", Math.max(0, Math.min(100, actionDelayTicks)));
             json.addProperty("playSoundOnFound", playSoundOnFound);
             json.addProperty("matchAllSelected", matchAllSelected);
             json.addProperty("maxTries", Math.max(0, maxTries));
@@ -105,6 +112,7 @@ public class TradeFinderConfig {
             JsonObject json = gson.fromJson(raw, JsonObject.class);
 
             enchantments.clear();
+            enchantmentsById.clear();
             enchantmentConfigs.clear();
             presets.clear();
 
@@ -115,6 +123,9 @@ public class TradeFinderConfig {
                 if (json.has("slowMode")) slowMode = json.getAsJsonPrimitive("slowMode").getAsBoolean();
                 if (json.has("playSoundOnFound")) playSoundOnFound = json.getAsJsonPrimitive("playSoundOnFound").getAsBoolean();
                 if (json.has("matchAllSelected")) matchAllSelected = json.getAsJsonPrimitive("matchAllSelected").getAsBoolean();
+                if (json.has("actionDelayTicks")) { actionDelayTicks = Math.max(0, Math.min(100, json.getAsJsonPrimitive("actionDelayTicks").getAsInt())); slowMode = actionDelayTicks > 0; } else if (slowMode) { actionDelayTicks = 3; }
+                if (json.has("autoBuy")) autoBuy = json.getAsJsonPrimitive("autoBuy").getAsBoolean();
+                if (json.has("autoDisconnect")) autoDisconnect = json.getAsJsonPrimitive("autoDisconnect").getAsBoolean();
                 if (json.has("maxTries")) maxTries = Math.max(0, json.getAsJsonPrimitive("maxTries").getAsInt());
                 if (json.has("enchantments")) {
                     JsonObject enchantmentsJson = json.getAsJsonObject("enchantments");
@@ -231,6 +242,30 @@ public class TradeFinderConfig {
         }
         if (count > 0) save();
         return count;
+    }
+
+    public String getEnchantmentId(Enchantment enchantment) {
+        if (enchantment == null) return null;
+        return Registry.ENCHANTMENT.getResourceKey(enchantment)
+                .map(k -> k.location().toString())
+                .orElse(null);
+    }
+
+    public EnchantmentOption findOptionByEnchantment(Enchantment enchantment) {
+        if (enchantment == null) return null;
+        EnchantmentOption direct = enchantments.get(enchantment);
+        if (direct != null) return direct;
+        String id = getEnchantmentId(enchantment);
+        return id != null ? enchantmentsById.get(id) : null;
+    }
+
+    public boolean matchesEnchantment(Enchantment candidate, Enchantment target) {
+        if (candidate == null || target == null) return false;
+        if (candidate == target) return true;
+        String candId = getEnchantmentId(candidate);
+        String targetId = getEnchantmentId(target);
+        if (candId != null && targetId != null) return candId.equals(targetId);
+        return candidate.getFullname(candidate.getMaxLevel()).equals(target.getFullname(target.getMaxLevel()));
     }
 
     private void sortEnchantmentsMap() {

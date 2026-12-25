@@ -40,7 +40,7 @@ public class ClientConnectionMixin {
     @Inject(method = "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V", at = @At("HEAD"), cancellable = true)
     private void onChannelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet, CallbackInfo ci) {
         if (packet instanceof ClientboundOpenScreenPacket openScreenS2CPacket) {
-            if (openScreenS2CPacket.getType() == MenuType.MERCHANT && !(TradeFinder.state.equals(TradeState.IDLE))) {
+            if (openScreenS2CPacket.getType() == MenuType.MERCHANT && !(TradeFinder.state.equals(TradeState.IDLE) || TradeFinder.state.equals(TradeState.BUY))) {
                 Minecraft.getInstance().execute(() -> {
                     ClientPacketListener networkHandler = Minecraft.getInstance().getConnection();
                     if (networkHandler != null) {
@@ -51,48 +51,66 @@ public class ClientConnectionMixin {
             }
         } else if (packet instanceof ClientboundMerchantOffersPacket setTradeOffersS2CPacket && TradeFinder.state.equals(TradeState.WAITING_FOR_PACKET)) {
             TradeFinder.tries++;
+            TradeFinderConfig cfg = LibrarianTradeFinder.getConfig();
             List<FoundTrade> matches = new ArrayList<>();
+            int firstMatchOfferIndex = -1;
+            Component seenBookSummary = null;
+
+            int offerIndex = 0;
             for (MerchantOffer tradeOffer : setTradeOffersS2CPacket.getOffers()) {
+                int currentOfferIndex = offerIndex++;
                 if (!tradeOffer.getResult().getItem().equals(Items.ENCHANTED_BOOK)) continue;
-                EnchantmentHelper.getEnchantmentsForCrafting(tradeOffer.getResult()).entrySet().forEach((enchantmentEntry) -> {
-                    Enchantment enchantment = enchantmentEntry.getKey().value();
+                int finalPrice = tradeOffer.getCostA().getCount();
+                int bookCost = tradeOffer.getCostB().getCount();
+                for (var enchantmentEntry : EnchantmentHelper.getEnchantmentsForCrafting(tradeOffer.getResult()).entrySet()) {
+                    Holder<Enchantment> enchHolder = enchantmentEntry.getKey();
+                    Enchantment enchantment = enchHolder.value();
                     int level = enchantmentEntry.getIntValue();
+
+                    if (seenBookSummary == null) {
+                        seenBookSummary = Enchantment.getFullname(enchHolder, level).copy().withStyle(ChatFormatting.YELLOW)
+                                .append(Component.literal(" (" + finalPrice + ")").withStyle(ChatFormatting.GREEN));
+                    }
+
                     int maxBookPrice;
                     int minLevel;
                     if (TradeFinder.searchAll) {
-                        TradeFinderConfig.EnchantmentOption enchantmentOption = LibrarianTradeFinder.getConfig().enchantments.get(enchantment);
-                        if (enchantmentOption == null || !enchantmentOption.isEnabled()) return;
+                        TradeFinderConfig.EnchantmentOption enchantmentOption = cfg.findOption(enchHolder);
+                        if (enchantmentOption == null || !enchantmentOption.isEnabled()) continue;
                         maxBookPrice = enchantmentOption.getMaxPrice();
                         minLevel = enchantmentOption.getLevel();
                     } else {
-                        if (TradeFinder.enchantment == null) return;
-                        if (!Enchantment.getFullname(Holder.direct(enchantment), enchantment.getMaxLevel()).equals(
-                                Enchantment.getFullname(Holder.direct(TradeFinder.enchantment), TradeFinder.enchantment.getMaxLevel()))) return;
+                        if (TradeFinder.enchantment == null) continue;
+                        if (!cfg.matchesEnchantment(enchHolder, TradeFinder.enchantment)) continue;
                         maxBookPrice = TradeFinder.maxBookPrice;
                         minLevel = TradeFinder.minLevel;
                     }
-                    if (tradeOffer.getBaseCostA().getCount() <= maxBookPrice && level >= minLevel) {
-                        matches.add(new FoundTrade(enchantment, level, tradeOffer.getBaseCostA().getCount(), tradeOffer.getCostB().getCount()));
+                    if (finalPrice <= maxBookPrice && level >= minLevel) {
+                        if (firstMatchOfferIndex < 0) firstMatchOfferIndex = currentOfferIndex;
+                        matches.add(new FoundTrade(enchHolder, level, finalPrice, bookCost));
                     }
-                });
+                }
             }
+
+            TradeFinder.lastRolledTrade = seenBookSummary != null
+                    ? seenBookSummary
+                    : Component.translatable("librarian-trade-finder.actionbar.no-book").withStyle(ChatFormatting.DARK_GRAY);
 
             boolean found = false;
             if (!matches.isEmpty()) {
-                if (!TradeFinder.searchAll || !LibrarianTradeFinder.getConfig().matchAllSelected) {
+                if (!TradeFinder.searchAll || !cfg.matchAllSelected) {
                     found = true;
                 } else {
                     // matchAllSelected: all enabled enchantments must be present in this villager's offers
                     int needed = 0;
                     int got = 0;
-                    for (Map.Entry<Enchantment, TradeFinderConfig.EnchantmentOption> e : LibrarianTradeFinder.getConfig().enchantments.entrySet()) {
+                    for (Map.Entry<Enchantment, TradeFinderConfig.EnchantmentOption> e : cfg.enchantments.entrySet()) {
                         TradeFinderConfig.EnchantmentOption opt = e.getValue();
                         if (opt == null || !opt.isEnabled()) continue;
                         needed++;
                         boolean has = false;
                         for (FoundTrade m : matches) {
-                            if (Enchantment.getFullname(Holder.direct(m.enchantment), m.enchantment.getMaxLevel()).equals(
-                                    Enchantment.getFullname(Holder.direct(e.getKey()), e.getKey().getMaxLevel()))
+                            if (cfg.matchesEnchantment(m.enchantmentHolder, e.getKey())
                                     && m.level >= opt.getLevel() && m.price <= opt.getMaxPrice()) {
                                 has = true;
                                 break;
@@ -105,9 +123,17 @@ public class ClientConnectionMixin {
             }
 
             if (found) {
-                reportFound(matches);
+                int attempts = TradeFinder.tries;
+                TradeFinder.targetBuyOfferIndex = firstMatchOfferIndex;
+                if (cfg.autoBuy) {
+                    TradeFinder.state = TradeState.WAITING_TO_BUY;
+                    reportFound(matches, attempts, false);
+                } else {
+                    TradeFinder.stop();
+                    reportFound(matches, attempts, cfg.autoDisconnect);
+                }
             } else {
-                int max = LibrarianTradeFinder.getConfig().maxTries;
+                int max = cfg.maxTries;
                 if (max > 0 && TradeFinder.tries >= max) {
                     int attempts = TradeFinder.tries;
                     TradeFinder.stop();
@@ -124,16 +150,13 @@ public class ClientConnectionMixin {
     }
 
     @Unique
-    private void reportFound(List<FoundTrade> matches) {
-        int attempts = TradeFinder.tries;
-        TradeFinder.stop();
-
+    private void reportFound(List<FoundTrade> matches, int attempts, boolean shouldDisconnect) {
         Minecraft.getInstance().execute(() -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
             MutableComponent msg = Component.translatable("librarian-trade-finder.found", Component.literal(String.valueOf(attempts)).withStyle(s -> s.withColor(0xcc1141)));
             for (FoundTrade m : matches) {
-                Component name = Enchantment.getFullname(Holder.direct(m.enchantment), m.level);
+                Component name = Enchantment.getFullname(m.enchantmentHolder, m.level);
                 int curedPrice = Math.max(1, m.price - 20);
                 MutableComponent line = Component.literal("\n - ").withStyle(ChatFormatting.GRAY)
                         .append(name.copy().withStyle(ChatFormatting.AQUA))
@@ -150,9 +173,12 @@ public class ClientConnectionMixin {
             if (LibrarianTradeFinder.getConfig().playSoundOnFound) {
                 mc.player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
             }
+            if (shouldDisconnect) {
+                TradeFinder.disconnectAfterFound();
+            }
         });
     }
 
     @Unique
-    private record FoundTrade(Enchantment enchantment, int level, int price, int bookPrice) {}
+    private record FoundTrade(Holder<Enchantment> enchantmentHolder, int level, int price, int bookPrice) {}
 }

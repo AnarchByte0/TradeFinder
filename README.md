@@ -19,9 +19,9 @@ A client-side Fabric mod that helps you find the exact enchanted book trades you
   - **Dynamic tooltips** showing exact vanilla emerald ranges (including 2× treasure book prices).
 - **One-Click Quick Presets** — Instantly configure popular bundles (`Mending`, `Best Tools`, `Best Armor`, `Best Sword`, `Best Bow`, `Trident/Mace`) at max level and minimum price.
 - **Custom Presets** — Save, cycle (`▾`), load, and delete your own presets in the UI or via `/tf preset`.
-- **Smart Auto-Detect & Safety** — Automatically locates the nearest librarian and lectern when starting, prevents accidental axe breakage, warns when out of lecterns or out of range, and supports optional **Max tries**, **Match ANY / ALL**, and sound notifications.
+- **Smart Auto-Detect & Safety** — Automatically locates the nearest librarian and lectern when starting, prevents accidental axe breakage, warns when out of lecterns or out of range, includes packet/profession watchdogs so searching never hangs, respects cured villager discounts, and supports optional **Max tries**, **Match ANY / ALL**, **Auto-Buy** (locks trade with 1 book), **Auto-Disconnect**, configurable **Delay (ticks)**, live actionbar **last rolled trade**, and sound notifications.
 - **Search & Filtering** — Filter by category or active selections, search by name/ID/category, and reset with one click (`×` / `Reset` / `Min$`).
-- **Native Localization** — Built-in translations for **English**, **Ukrainian**, **Russian**, **German**, and **Chinese**, using Minecraft's own language keys for enchantments, items, and toggles.
+- **Native Localization** — Built-in translations for **16 locales** (**English (US & UK)**, **Ukrainian**, **Polish**, **Spanish (ES & MX)**, **Portuguese (BR)**, **French**, **German**, **Italian**, **Czech**, **Turkish**, **Japanese**, **Korean**, and **Chinese (Simplified & Traditional)**), using Minecraft's own language keys for enchantments, items, and toggles.
 
 ---
 
@@ -39,9 +39,9 @@ A client-side Fabric mod that helps you find the exact enchanted book trades you
 ## Requirements
 
 - **Environment:** Client-side only (no server installation needed)
-- **Mod Loader:** [Fabric](https://fabricmc.net/)
-- **Required:** [Fabric API](https://modrinth.com/mod/fabric-api)
-- **Optional:** [Mod Menu](https://modrinth.com/mod/modmenu) (adds a button to open TradeFinder settings from the Mods menu)
+- **Mod Loader:** [Fabric](https://fabricmc.net/) or [NeoForge](https://neoforged.net/)
+- **Fabric dependencies:** [Fabric API](https://modrinth.com/mod/fabric-api) (required), [Mod Menu](https://modrinth.com/mod/modmenu) (optional)
+- **NeoForge dependencies:** None (built-in config screen button)
 - **Supported Versions:** Download the matching JAR from the [Versions](https://modrinth.com/project/tradefinder/versions) tab (see the full compatibility table on [GitHub](https://github.com/AnarchByte0/TradeFinder/blob/main/versions/README.md)).
 
 ---
@@ -66,6 +66,7 @@ A client-side Fabric mod that helps you find the exact enchanted book trades you
 | `/tf search <enchant> best\|min` | Search max level at minimum emerald price |
 | `/tf search <enchant> [lvl] [maxPrice]` | Search a single enchantment |
 | `/tf minmax` | Set all selected enchantments to max level & minimum price |
+| `/tf delay <0-100>` | Set delay between actions in ticks |
 | `/tf preset quick <id>` | Apply a built-in quick preset (`mending`, `tools`, `armor`, `sword`, `bow`, `trident_mace`) |
 | `/tf preset save\|load\|delete\|list [name]` | Manage custom presets (with tab completion) |
 | `/tf stop` | Stop searching |
@@ -77,5 +78,6 @@ A client-side Fabric mod that helps you find the exact enchanted book trades you
 ## Credits & License
 
 - **Original project:** [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) by **Greenman999**
+- **Contributors & community ideas (upstream PRs/issues):** LuminousMonkey, Schauweg, MotWnb, someoldman, pizzav-xyz, wlfio, Thanos1716, dmnex88, xuezbot, 8am5ir, CodeCorruption0, HexVortex-IO
 - **Source & Issues:** [GitHub](https://github.com/AnarchByte0/TradeFinder) · [Report a Bug](https://github.com/AnarchByte0/TradeFinder/issues)
 - **License:** [GPL-3.0](https://github.com/AnarchByte0/TradeFinder/blob/main/LICENSE)

@@ -138,5 +138,19 @@
     "tradefinderui.tooltip.right-click-minmax": "右键：以最高等级和最低价格启用",
     "tradefinderui.search.clear": "清空搜索并重置筛选",
     "tradefinderui.preset.cycle": "切换已保存的预设",
-    "tradefinderui.preset.cycle.empty": "暂无已保存的预设。"
+    "tradefinderui.preset.cycle.empty": "暂无已保存的预设。",
+    "librarian-trade-finder.actionbar.status.buy": "正在自动购买交易...",
+    "librarian-trade-finder.actionbar.no-book": "无附魔书",
+    "librarian-trade-finder.autobuy.success": "已自动购买 1 本附魔书以锁定图书管理员交易！",
+    "librarian-trade-finder.autobuy.missing-items": "已跳过自动购买：背包中绿宝石或书不足。",
+    "librarian-trade-finder.autobuy.timeout": "自动购买超时：等待交易界面响应。",
+    "librarian-trade-finder.autodisconnect.reason": "TradeFinder：已找到匹配的交易！",
+    "tradefinderui.options.short.autobuy": "自动购买: %s",
+    "tradefinderui.options.auto-buy.tooltip": "找到匹配交易时自动购买 1 本附魔书以锁定职业。",
+    "tradefinderui.options.short.autodc": "自动断开: %s",
+    "tradefinderui.options.auto-disconnect.tooltip": "找到（并购买）匹配交易后自动断开服务器连接。",
+    "tradefinderui.options.delay": "延迟",
+    "tradefinderui.options.delay.tooltip": "操作之间的延迟（刻）：0 = 最快，20 刻 = 1 秒，最大 100。",
+    "commands.tradefinder.help.delay": "/tf delay <0-100> — 设置操作延迟（刻）",
+    "commands.tradefinder.delay.set": "已将操作延迟设为 %s 刻。"
 }

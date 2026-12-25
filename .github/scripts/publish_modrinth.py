@@ -107,6 +107,10 @@ def main():
                 "title": "Trade Finder",
                 "body": readme,
                 "description": "Client-side Fabric & NeoForge mod to find Librarian Villager trades with icon UI, presets, Auto-Buy, Auto-DC, tick delay & 16 languages.",
+                "donation_urls": [
+                    {"id": "ko-fi", "platform": "Ko-fi", "url": "https://ko-fi.com/anarchbyte"},
+                    {"id": "bmac", "platform": "Buy Me a Coffee", "url": "https://buymeacoffee.com/anarchbyte"},
+                ],
             },
         )
 

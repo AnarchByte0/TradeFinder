@@ -13,8 +13,8 @@ A client-side Fabric & NeoForge mod that helps you find the exact enchanted book
 
 - **Modern Enchantment Browser** — Enchantments are organized into clear categories (**General**, **Tool**, **Weapon**, **Armor**, **Bow/Crossbow**, **Trident**, **Fishing**, **Curses**, **Other**) with item icons and color-coded accents.
 - **Fast Selection & Price Hints**
-  - **Left-click** to toggle an enchantment.
-  - **Right-click** to enable it instantly at **max level & vanilla minimum emerald price**.
+  - **Left-click** to toggle an enchantment on/off.
+  - **Right-click** to toggle an enchantment on/off — when enabling, sets **max level & vanilla minimum emerald price** automatically.
   - **Scroll** over price/level fields to adjust values quickly.
   - **Dynamic tooltips** showing exact vanilla emerald ranges (including 2× treasure book prices).
 - **One-Click Quick Presets** — Instantly configure popular bundles (`Mending`, `Best Tools`, `Best Armor`, `Best Sword`, `Best Bow`, `Trident/Mace`) at max level and minimum price.
@@ -72,6 +72,14 @@ A client-side Fabric & NeoForge mod that helps you find the exact enchanted book
 | `/tf stop` | Stop searching |
 
 </details>
+
+---
+
+## Support
+
+If you find **Trade Finder** useful, consider supporting development:
+- [Ko-fi](https://ko-fi.com/anarchbyte)
+- [Buy Me a Coffee](https://buymeacoffee.com/anarchbyte)
 
 ---
 

@@ -91,12 +91,19 @@ public class TradeFinder {
         }
     }
 
+    public static boolean hasValidTarget() {
+        return villager != null && lecternPos != null && !villager.isRemoved();
+    }
+
     public static int searchList() {
         if (TradeFinderConfig.INSTANCE.enchantments.values().stream().noneMatch(e -> e.enabled)) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.search.no-enchantments"));
             return 0;
         }
-        if (TradeFinder.villager == null || TradeFinder.lecternPos == null) {
+        if (!hasValidTarget()) {
+            autoDetect();
+        }
+        if (!hasValidTarget()) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
             stop();
             return 0;
@@ -104,12 +111,19 @@ public class TradeFinder {
         searchAll = true;
         state = TradeState.CHECK;
         tries = 0;
-        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.start.success-list"));
+        long enabledCount = TradeFinderConfig.INSTANCE.enchantments.values().stream().filter(e -> e.enabled).count();
+        net.minecraft.network.chat.Component modeText = TradeFinderConfig.INSTANCE.matchAllSelected
+                ? Component.translatable("tradefinderui.options.match.all")
+                : Component.translatable("tradefinderui.options.match.any");
+        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.start.success-list-count", enabledCount, modeText));
         return 1;
     }
 
     public static int searchSingle(Enchantment enchantment, int minLevel, int maxBookPrice) {
-        if (TradeFinder.villager == null || TradeFinder.lecternPos == null) {
+        if (!hasValidTarget()) {
+            autoDetect();
+        }
+        if (!hasValidTarget()) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
             stop();
             return 0;
@@ -132,12 +146,14 @@ public class TradeFinder {
         if (mc.player == null || mc.level == null) return false;
         HitResult hitResult = mc.player.pick(3.0, 0.0F, false);
         if (hitResult == null || hitResult.getType() != HitResult.Type.BLOCK) {
+            if (autoDetect()) return true;
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.select.not-looking-at-lectern"));
             return false;
         }
         BlockPos blockPos = ((BlockHitResult) hitResult).getBlockPos();
         Block block = mc.level.getBlockState(blockPos).getBlock();
         if (!(block instanceof LecternBlock)) {
+            if (autoDetect()) return true;
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.select.not-looking-at-lectern"));
             return false;
         }
@@ -227,11 +243,12 @@ public class TradeFinder {
             return;
         }
 
+        String attemptStr = LibrarianTradeFinder.getConfig().maxTries > 0 ? (tries + "/" + LibrarianTradeFinder.getConfig().maxTries) : String.valueOf(tries);
         switch (state) {
-            case CHECK, WAITING_FOR_PACKET -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.check", tries), false);
-            case BREAK -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.break", tries), false);
-            case PLACE -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.place", tries), false);
-            case SELECT_MANUAL -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.select-manual"), false);
+            case CHECK, WAITING_FOR_PACKET -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.AQUA, "librarian-trade-finder.actionbar.status.check", attemptStr), false);
+            case BREAK -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GOLD, "librarian-trade-finder.actionbar.status.break", attemptStr), false);
+            case PLACE -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "librarian-trade-finder.actionbar.status.place", attemptStr), false);
+            case SELECT_MANUAL -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.YELLOW, "librarian-trade-finder.actionbar.status.select-manual"), false);
         }
 
         if ((state == TradeState.CHECK || state == TradeState.WAITING_FOR_PACKET) && villager.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)) {

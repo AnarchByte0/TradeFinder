@@ -142,4 +142,15 @@ public class LibrarianTradeFinder implements ClientModInitializer {
 	public static void openConfig(){
 		scheduleOpenConfig = true;
 	}
+	public static Component getSelectKeyName() {
+		return selectKeyBinding != null ? selectKeyBinding.getTranslatedKeyMessage() : Component.literal("I");
+	}
+
+	public static Component getToggleKeyName() {
+		return toggleKeyBinding != null ? toggleKeyBinding.getTranslatedKeyMessage() : Component.literal("O");
+	}
+
+	public static Component getConfigKeyName() {
+		return configKeyBinding != null ? configKeyBinding.getTranslatedKeyMessage() : Component.literal("C");
+	}
 }

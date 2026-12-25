@@ -141,4 +141,15 @@ public class LibrarianTradeFinder implements ClientModInitializer {
 	public static void openConfig(){
 		scheduleOpenConfig = true;
 	}
+	public static net.minecraft.network.chat.Component getSelectKeyName() {
+		return selectKeyBinding != null ? selectKeyBinding.getTranslatedKeyMessage() : new TextComponent("I");
+	}
+
+	public static net.minecraft.network.chat.Component getToggleKeyName() {
+		return toggleKeyBinding != null ? toggleKeyBinding.getTranslatedKeyMessage() : new TextComponent("O");
+	}
+
+	public static net.minecraft.network.chat.Component getConfigKeyName() {
+		return configKeyBinding != null ? configKeyBinding.getTranslatedKeyMessage() : new TextComponent("C");
+	}
 }

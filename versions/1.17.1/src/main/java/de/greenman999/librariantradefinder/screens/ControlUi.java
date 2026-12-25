@@ -3,6 +3,7 @@ package de.greenman999.librariantradefinder.screens;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.greenman999.librariantradefinder.LibrarianTradeFinder;
 import de.greenman999.librariantradefinder.TradeFinder;
+import de.greenman999.librariantradefinder.TradeState;
 import de.greenman999.librariantradefinder.util.EnchantmentMeta;
 import de.greenman999.librariantradefinder.util.HudUtils;
 import net.minecraft.ChatFormatting;
@@ -74,7 +75,44 @@ public class ControlUi extends Screen {
         Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_CUSTOM, rx + 2, 191);
         GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.custom-presets.title"), rx + 21, 196, 0xFFD0D8FF);
 
-        for (Widget drawable : this.renderables) {
+        
+        // Live Status & Controls panel
+        int statusY = 232;
+        int statusH = (this.height - 28) - statusY;
+        if (statusH >= 34) {
+            fill(context, rx, statusY, rx + rw, statusY + statusH, 0x66161820);
+            GrayButtonWidget.drawBorder(context, rx, statusY, rw, statusH, 0x55667799);
+            fill(context, rx, statusY, rx + rw, statusY + 15, 0xCC1B2230);
+            GrayButtonWidget.drawBorder(context, rx, statusY, rw, 15, 0x5566AAFF);
+            this.itemRenderer.renderGuiItem(new ItemStack(Items.LECTERN), rx + 2, statusY - 1);
+            GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.status.title"), rx + 21, statusY + 4, 0xFF99CCFF);
+
+            if (TradeFinder.hasValidTarget()) {
+                net.minecraft.core.BlockPos p = TradeFinder.lecternPos;
+                GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.status.target-ready", p.getX(), p.getY(), p.getZ()), rx + 5, statusY + 19, 0xFF66FF66);
+            } else {
+                GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.status.target-auto"), rx + 5, statusY + 19, 0xFFFFDD66);
+            }
+
+            if (statusH >= 44) {
+                long enabledCount = LibrarianTradeFinder.getConfig().enchantments.values().stream().filter(e -> e.enabled).count();
+                Component modeText = LibrarianTradeFinder.getConfig().matchAllSelected
+                        ? new TranslatableComponent("tradefinderui.options.match.all")
+                        : new TranslatableComponent("tradefinderui.options.match.any");
+                if (enabledCount > 0) {
+                    GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.status.selected-count", enabledCount, modeText), rx + 5, statusY + 31, 0xFF66DDDD);
+                } else {
+                    GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.status.none-selected"), rx + 5, statusY + 31, 0xFFFFAA55);
+                }
+            }
+
+            if (statusH >= 56) {
+                GuiComponent.drawString(context, font, new TranslatableComponent("tradefinderui.status.controls-hint",
+                        LibrarianTradeFinder.getSelectKeyName(),
+                        LibrarianTradeFinder.getToggleKeyName(),
+                        LibrarianTradeFinder.getConfigKeyName()), rx + 5, statusY + 43, 0xFFBBBBCC);
+            }
+        }for (Widget drawable : this.renderables) {
             drawable.render(context, mouseX, mouseY, delta);
         }
     }
@@ -111,25 +149,26 @@ public class ControlUi extends Screen {
                 .icon(new ItemStack(Items.LECTERN))
                 .id(0)
                 .build());
-        this.addRenderableWidget(GrayButtonWidget.builder(new TranslatableComponent("tradefinderui.buttons.start").withStyle(ChatFormatting.GREEN), (buttonWidget) -> {
+        this.addRenderableWidget(GrayButtonWidget.builder(TradeFinder.state != TradeState.IDLE ? new TranslatableComponent("tradefinderui.buttons.stop").withStyle(ChatFormatting.RED) : new TranslatableComponent("tradefinderui.buttons.start").withStyle(ChatFormatting.GREEN), (buttonWidget) -> {
                     syncMaxTriesFromField();
-                    if (TradeFinder.villager == null || TradeFinder.lecternPos == null) {
-                        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
-                        if (this.minecraft != null) {
-                            this.minecraft.setScreen(this.parent);
-                        }
+                    if (TradeFinder.state != TradeState.IDLE) {
+                        TradeFinder.stop();
+                        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.stop.success"));
+                        refreshStartStopButton();
                     } else {
-                        TradeFinder.searchList();
-                        if (this.minecraft != null) {
-                            this.minecraft.setScreen(this.parent);
-                        }
                         LibrarianTradeFinder.getConfig().save();
+                        TradeFinder.searchList();
+                        if (TradeFinder.state != TradeState.IDLE && this.minecraft != null) {
+                            this.minecraft.setScreen(this.parent);
+                        } else {
+                            refreshStartStopButton();
+                        }
                     }
                 })
                 .bounds(rx2, this.height - 24, hw2, 20)
-                .color(0x66184422)
-                .borderColor(0x8855FF55)
-                .icon(new ItemStack(Items.EMERALD))
+                .color(TradeFinder.state != TradeState.IDLE ? 0x66441818 : 0x66184422)
+                .borderColor(TradeFinder.state != TradeState.IDLE ? 0x88FF5555 : 0x8855FF55)
+                .icon(new ItemStack(TradeFinder.state != TradeState.IDLE ? Items.BARRIER : Items.EMERALD))
                 .id(1)
                 .build());
 
@@ -358,6 +397,19 @@ public class ControlUi extends Screen {
 
     private static int toggleBorder(boolean enabled) {
         return enabled ? 0x6655FF55 : 0x55FF6666;
+    }
+
+    private void refreshStartStopButton() {
+        boolean isRunning = TradeFinder.state != TradeState.IDLE;
+        for (GuiEventListener element : this.children()) {
+            if (element instanceof GrayButtonWidget buttonWidget && buttonWidget.getId() == 1) {
+                buttonWidget.setMessage(isRunning ? new TranslatableComponent("tradefinderui.buttons.stop").withStyle(ChatFormatting.RED) : new TranslatableComponent("tradefinderui.buttons.start").withStyle(ChatFormatting.GREEN));
+                buttonWidget.setColor(isRunning ? 0x66441818 : 0x66184422);
+                buttonWidget.setBorderColor(isRunning ? 0x88FF5555 : 0x8855FF55);
+                buttonWidget.setIcon(new ItemStack(isRunning ? Items.BARRIER : Items.EMERALD));
+                break;
+            }
+        }
     }
 
     private void syncMaxTriesFromField() {

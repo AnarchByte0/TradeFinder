@@ -45,6 +45,8 @@ public final class EnchantmentMeta {
         }
     }
 
+    public static final String[] BUILT_IN_PRESETS = {"mending", "tools", "armor", "sword", "bow", "trident_mace"};
+
     private static final Set<String> PRESET_MENDING = new HashSet<String>(Collections.singletonList("mending"));
     private static final Set<String> PRESET_TOOLS = new HashSet<String>(Arrays.asList("mending", "unbreaking", "efficiency", "fortune", "silk_touch"));
     private static final Set<String> PRESET_ARMOR = new HashSet<String>(Arrays.asList(

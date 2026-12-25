@@ -39,6 +39,8 @@ public final class EnchantmentMeta {
         }
     }
 
+    public static final String[] BUILT_IN_PRESETS = {"mending", "tools", "armor", "sword", "bow", "trident_mace"};
+
     private static final Set<String> PRESET_MENDING = Set.of("mending");
     private static final Set<String> PRESET_TOOLS = Set.of("mending", "unbreaking", "efficiency", "fortune", "silk_touch");
     private static final Set<String> PRESET_ARMOR = Set.of(
@@ -76,7 +78,7 @@ public final class EnchantmentMeta {
         return switch (id) {
             case "efficiency", "silk_touch", "fortune", "unbreaking", "mending" -> Category.TOOL;
             case "sharpness", "smite", "bane_of_arthropods", "knockback", "fire_aspect",
-                 "looting", "sweeping_edge", "breach", "density", "wind_burst" -> Category.WEAPON;
+                 "looting", "sweeping_edge", "breach", "density", "wind_burst", "lunge" -> Category.WEAPON;
             case "protection", "fire_protection", "blast_protection", "projectile_protection",
                  "feather_falling", "thorns", "respiration", "aqua_affinity",
                  "depth_strider", "frost_walker", "soul_speed", "swift_sneak" -> Category.ARMOR;
@@ -102,7 +104,7 @@ public final class EnchantmentMeta {
                     new ItemStack(Items.DIAMOND_CHESTPLATE);
             case "power", "punch", "flame", "infinity" -> new ItemStack(Items.BOW);
             case "multishot", "piercing", "quick_charge" -> new ItemStack(Items.CROSSBOW);
-            case "loyalty", "riptide", "channeling", "impaling" -> new ItemStack(Items.TRIDENT);
+            case "loyalty", "riptide", "channeling", "impaling", "lunge" -> new ItemStack(Items.TRIDENT);
             case "lure", "luck_of_the_sea" -> new ItemStack(Items.FISHING_ROD);
             case "binding_curse", "vanishing_curse" -> new ItemStack(Items.WITHER_SKELETON_SKULL);
             default -> new ItemStack(Items.ENCHANTED_BOOK);

@@ -41,6 +41,8 @@ public final class EnchantmentMeta {
         }
     }
 
+    public static final String[] BUILT_IN_PRESETS = {"mending", "tools", "armor", "sword", "bow", "trident_mace"};
+
     private static final Set<String> PRESET_MENDING = Set.of("mending");
     private static final Set<String> PRESET_TOOLS = Set.of("mending", "unbreaking", "efficiency", "fortune", "silk_touch");
     private static final Set<String> PRESET_ARMOR = Set.of(

@@ -1,9 +1,9 @@
 # TradeFinder
 
-A client-side Fabric mod that helps you find the exact enchanted book trades you want from Librarian Villagers — with a clean icon UI, category sorting, one-click presets, and native game translations.
+A client-side Fabric & NeoForge mod that helps you find the exact enchanted book trades you want from Librarian Villagers — with a clean icon UI, category sorting, one-click presets, and native game translations.
 
 > **Continuation / Fork:** TradeFinder is an active continuation of [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) by **Greenman999**, licensed under [GPL-3.0](https://github.com/AnarchByte0/TradeFinder/blob/main/LICENSE).  
-> Compared to the original, this fork adds a redesigned UI with item icons and category sorting, one-click minimum-price presets, custom preset management, improved `/tf` commands with tab completion, smart auto-detection, safety checks, expanded localization, and multi-version Fabric support.
+> Compared to the original, this fork adds a redesigned UI with item icons and category sorting, one-click minimum-price presets, custom preset management, improved `/tf` commands with tab completion, smart auto-detection, safety checks, expanded localization, and multi-version Fabric & NeoForge support.
 
 ![TradeFinder UI](https://cdn.modrinth.com/data/VkTdhN8q/images/7369940a3a6c3f6225fa422e3ff2b4d726f2fdcd.png)
 

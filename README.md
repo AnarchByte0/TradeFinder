@@ -1,6 +1,6 @@
 ﻿# TradeFinder
 
-A Fabric mod that automates finding librarian villager book trades — redesigned UI with item icons, category sorting, quick presets, smart auto-detection, native Minecraft localization, and multi-version builds for **Minecraft `1.16.5` – `26.4.1`**.
+A client-side Fabric mod that automates finding librarian villager book trades — redesigned UI with item icons, category sorting, 1-click quick presets, smart auto-detection, and native Minecraft localization across multiple Minecraft versions.
 
 > **Continuation of [LibrarianTradeFinder](https://github.com/Greeenman999/LibrarianTradeFinder) by Greenman999.**
 
@@ -8,13 +8,12 @@ A Fabric mod that automates finding librarian villager book trades — redesigne
 
 ## Download & Installation
 
-Download the matching JAR from [GitHub Releases](https://github.com/AnarchByte0/TradeFinder/releases) (includes `SHA256SUMS.txt`) or [Modrinth](https://modrinth.com/project/tradefinder).
+Download the matching JAR for your Minecraft version from [Modrinth Versions](https://modrinth.com/project/tradefinder/versions) or [GitHub Releases](https://github.com/AnarchByte0/TradeFinder/releases) (includes `SHA256SUMS.txt`).
 
-### Supported Minecraft Versions (16 targets)
-
-`1.16.5` · `1.17.1` · `1.18.2` · `1.19.2` · `1.19.4` · `1.20.1` · `1.20.4` · `1.20.6` · `1.21.1` · `1.21.4` · `1.21.8` · `1.21.11` · `26.1.2` · `26.2` · `26.3` · `26.4.1`
-
-See [versions/README.md](versions/README.md) for Java, Fabric Loader, and Fabric API versions.
+- **Loader:** Fabric
+- **Required:** Fabric API
+- **Optional:** Mod Menu
+- **Supported versions:** multiple Minecraft Fabric releases (from legacy to the latest). See [versions/README.md](https://github.com/AnarchByte0/TradeFinder/blob/main/versions/README.md) for the full compatibility matrix.
 
 ## Key Features
 
@@ -28,7 +27,7 @@ See [versions/README.md](versions/README.md) for Java, Fabric Loader, and Fabric
 - **1-Click Built-in Quick Presets**: `Mending`, `Best Tools`, `Best Armor`, `Best Sword`, `Best Bow`, `Trident/Mace` (all set to max level + minimum emerald price).
 - **Custom Presets**: save, cycle (`▾`), load, and delete custom presets (with tab completion in commands).
 - **Live Status & Controls panel** + dynamic **Start / Stop** button right inside the UI.
-- **Smart Safety & Auto-Detect**: automatically finds the nearest librarian & lectern on start if none selected, stops cleanly when axe durability is low, out of lecterns, max tries reached, or out of range.
+- **Smart Safety & Auto-Detect**: automatically finds the nearest librarian & lectern on start if none selected, and stops cleanly when axe durability is low, out of lecterns, max tries reached, or out of range.
 - **Localization**: Ukrainian (`uk_ua`), English (`en_us`), Russian (`ru_ru`), German (`de_de`), Chinese (`zh_cn`), plus Minecraft's built-in translation keys (`options.on`, `options.off`, emerald/book names, live enchantment names).
 
 ## Keybindings (configurable)
@@ -59,11 +58,11 @@ See [versions/README.md](versions/README.md) for Java, Fabric Loader, and Fabric
 ## Building from Source
 
 ```bash
-# Root project (MC 26.4.1)
+# Latest supported version (root project)
 ./gradlew build
 
-# Specific version (e.g. 1.21.11 or 1.16.5)
-cd versions/1.21.11
+# Specific version folder
+cd versions/<minecraft-version>
 ./gradlew build
 ```
 

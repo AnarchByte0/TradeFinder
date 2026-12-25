@@ -81,7 +81,7 @@ public final class EnchantmentMeta {
             case "mending", "unbreaking" -> Category.UNIVERSAL;
             case "efficiency", "silk_touch", "fortune" -> Category.TOOL;
             case "sharpness", "smite", "bane_of_arthropods", "knockback", "fire_aspect",
-                 "looting", "sweeping_edge", "breach", "density", "wind_burst" -> Category.WEAPON;
+                 "looting", "sweeping_edge", "breach", "density", "wind_burst", "lunge" -> Category.WEAPON;
             case "protection", "fire_protection", "blast_protection", "projectile_protection",
                  "feather_falling", "thorns", "respiration", "aqua_affinity",
                  "depth_strider", "frost_walker", "soul_speed", "swift_sneak" -> Category.ARMOR;
@@ -116,6 +116,7 @@ public final class EnchantmentMeta {
             case "sharpness", "smite", "bane_of_arthropods", "knockback",
                  "fire_aspect", "looting", "sweeping_edge" -> new ItemStack(Items.DIAMOND_SWORD);
             case "breach", "density", "wind_burst" -> new ItemStack(Items.MACE);
+            case "lunge" -> new ItemStack(Items.DIAMOND_SPEAR);
             case "respiration", "aqua_affinity" -> new ItemStack(Items.DIAMOND_HELMET);
             case "swift_sneak" -> new ItemStack(Items.DIAMOND_LEGGINGS);
             case "feather_falling", "depth_strider", "frost_walker", "soul_speed" -> new ItemStack(Items.DIAMOND_BOOTS);

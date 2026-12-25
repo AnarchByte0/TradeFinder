@@ -121,6 +121,7 @@ public final class EnchantmentMeta {
             case "sharpness", "smite", "bane_of_arthropods", "knockback",
                  "fire_aspect", "looting", "sweeping_edge" -> new ItemStack(Items.DIAMOND_SWORD);
             case "breach", "density", "wind_burst" -> new ItemStack(Items.MACE);
+            case "lunge" -> new ItemStack(Items.DIAMOND_SPEAR);
             case "respiration", "aqua_affinity" -> new ItemStack(Items.DIAMOND_HELMET);
             case "swift_sneak" -> new ItemStack(Items.DIAMOND_LEGGINGS);
             case "feather_falling", "depth_strider", "frost_walker", "soul_speed" -> new ItemStack(Items.DIAMOND_BOOTS);
@@ -128,7 +129,7 @@ public final class EnchantmentMeta {
                     new ItemStack(Items.DIAMOND_CHESTPLATE);
             case "power", "punch", "flame", "infinity" -> new ItemStack(Items.BOW);
             case "multishot", "piercing", "quick_charge" -> new ItemStack(Items.CROSSBOW);
-            case "loyalty", "riptide", "channeling", "impaling", "lunge" -> new ItemStack(Items.TRIDENT);
+            case "loyalty", "riptide", "channeling", "impaling" -> new ItemStack(Items.TRIDENT);
             case "lure", "luck_of_the_sea" -> new ItemStack(Items.FISHING_ROD);
             case "binding_curse", "vanishing_curse" -> new ItemStack(Items.WITHER_SKELETON_SKULL);
             default -> new ItemStack(Items.ENCHANTED_BOOK);

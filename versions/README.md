@@ -1,4 +1,4 @@
-# Versions
+# versions
 
 This folder contains per-version builds/sources of TradeFinder.
 

@@ -158,6 +158,47 @@ public class TradeFinder {
         return true;
     }
 
+    public static boolean autoDetect() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return false;
+        Vec3 playerPos = mc.player.position();
+        double bestVillagerDist = Double.MAX_VALUE;
+        Villager bestVillager = null;
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof Villager v && v.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)) {
+                double d = entity.position().distanceTo(playerPos);
+                if (d < bestVillagerDist) {
+                    bestVillagerDist = d;
+                    bestVillager = v;
+                }
+            }
+        }
+        if (bestVillager == null) return false;
+
+        BlockPos origin = bestVillager.blockPosition();
+        BlockPos bestLectern = null;
+        double bestLecternDist = Double.MAX_VALUE;
+        int radius = 6;
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -3; y <= 3; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    BlockPos p = origin.offset(x, y, z);
+                    if (mc.level.getBlockState(p).getBlock() instanceof LecternBlock) {
+                        double d = Vec3.atCenterOf(p).distanceTo(bestVillager.position());
+                        if (d < bestLecternDist) {
+                            bestLecternDist = d;
+                            bestLectern = p;
+                        }
+                    }
+                }
+            }
+        }
+        if (bestLectern == null) return false;
+        villager = bestVillager;
+        lecternPos = bestLectern;
+        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.select.success"));
+        return true;
+    }
     public static void selectManual() {
         villager = null;
         lecternPos = null;
@@ -369,6 +410,11 @@ public class TradeFinder {
                 }
             }
 
+            if (mc.player.getOffhandItem().getItem() != Items.LECTERN) {
+                HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
+                stop();
+                return;
+            }
             BlockHitResult hit = new BlockHitResult(new Vec3(lecternPos.getX(), lecternPos.getY(),
                     lecternPos.getZ()), Direction.UP, lecternPos.below(), false);
             if (mc.gameMode != null) {
@@ -388,3 +434,4 @@ public class TradeFinder {
         }
     }
 }
+

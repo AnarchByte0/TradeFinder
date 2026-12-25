@@ -33,8 +33,12 @@ public class TradeFinderConfig {
     public boolean tpToVillager = false;
     public boolean legitMode = true;
     public boolean slowMode = false;
+    public boolean playSoundOnFound = true;
+    public boolean matchAllSelected = false; // false = any selected match, true = villager must have all selected
+    public int maxTries = 0; // 0 = unlimited
 
     public HashMap<Enchantment, EnchantmentOption> enchantments = new HashMap<>();
+    public LinkedHashMap<String, LinkedHashMap<String, EnchantmentOption>> presets = new LinkedHashMap<>();
 
     private final HashMap<String, EnchantmentOption> enchantmentConfigs = new HashMap<>();
 
@@ -61,14 +65,16 @@ public class TradeFinderConfig {
             Files.deleteIfExists(configFile);
 
             JsonObject json = new JsonObject();
-            json.addProperty("configVersion", 1);
+            json.addProperty("configVersion", 2);
             json.addProperty("preventAxeBreaking", preventAxeBreaking);
             json.addProperty("tpToVillager", tpToVillager);
             json.addProperty("legitMode", legitMode);
             json.addProperty("slowMode", slowMode);
+            json.addProperty("playSoundOnFound", playSoundOnFound);
+            json.addProperty("matchAllSelected", matchAllSelected);
+            json.addProperty("maxTries", maxTries);
 
             JsonObject enchantmentsJson = new JsonObject();
-
             enchantmentConfigs.forEach((resLocation, enchantmentOption) ->
                     enchantmentsJson.add(resLocation, enchantmentOption.toJson()));
 
@@ -78,8 +84,16 @@ public class TradeFinderConfig {
                         enchantmentRegistry.wrapAsHolder(enchantment).unwrapKey().orElseThrow()
                                 .identifier().toString(),
                         enchantmentOption.toJson()));
-                json.add("enchantments", enchantmentsJson);
             }
+            json.add("enchantments", enchantmentsJson);
+
+            JsonObject presetsJson = new JsonObject();
+            presets.forEach((name, presetMap) -> {
+                JsonObject p = new JsonObject();
+                presetMap.forEach((key, opt) -> p.add(key, opt.toJson()));
+                presetsJson.add(name, p);
+            });
+            json.add("presets", presetsJson);
 
             Files.writeString(configFile, gson.toJson(json));
         } catch (IOException e) {
@@ -99,8 +113,9 @@ public class TradeFinderConfig {
 
             enchantments.clear();
             enchantmentConfigs.clear();
+            presets.clear();
 
-            if(!(!json.has("configVersion") || json.get("configVersion").getAsInt() != 1)) {
+            if(json != null) {
                 if (json.has("preventAxeBreaking"))
                     preventAxeBreaking = json.getAsJsonPrimitive("preventAxeBreaking").getAsBoolean();
                 if (json.has("tpToVillager"))
@@ -109,6 +124,12 @@ public class TradeFinderConfig {
                     legitMode = json.getAsJsonPrimitive("legitMode").getAsBoolean();
                 if (json.has("slowMode"))
                     slowMode = json.getAsJsonPrimitive("slowMode").getAsBoolean();
+                if (json.has("playSoundOnFound"))
+                    playSoundOnFound = json.getAsJsonPrimitive("playSoundOnFound").getAsBoolean();
+                if (json.has("matchAllSelected"))
+                    matchAllSelected = json.getAsJsonPrimitive("matchAllSelected").getAsBoolean();
+                if (json.has("maxTries"))
+                    maxTries = json.getAsJsonPrimitive("maxTries").getAsInt();
                 if (json.has("enchantments")) {
                     JsonObject enchantmentsJson = json.getAsJsonObject("enchantments");
                     enchantmentsJson.entrySet().forEach(entry -> {
@@ -118,8 +139,20 @@ public class TradeFinderConfig {
                         }
                     });
                 }
+                if (json.has("presets")) {
+                    JsonObject presetsJson = json.getAsJsonObject("presets");
+                    presetsJson.entrySet().forEach(entry -> {
+                        LinkedHashMap<String, EnchantmentOption> map = new LinkedHashMap<>();
+                        JsonObject p = entry.getValue().getAsJsonObject();
+                        p.entrySet().forEach(e2 -> {
+                            EnchantmentOption opt = EnchantmentOption.fromJson(e2.getValue().getAsJsonObject());
+                            if (opt != null) map.put(e2.getKey(), opt);
+                        });
+                        if (!map.isEmpty()) presets.put(entry.getKey(), map);
+                    });
+                }
             }
-            
+
             final TagKey<Enchantment> tradeableTag = TagKey.create(enchantmentRegistry.key(),
                     Identifier.fromNamespaceAndPath("minecraft","tradeable"));
             for (Enchantment enchantment : enchantmentRegistry) {
@@ -141,6 +174,39 @@ public class TradeFinderConfig {
         } catch (IOException e) {
             LibrarianTradeFinder.LOGGER.error("Failed to load config file", e);
         }
+    }
+
+    public void applyPreset(String name) {
+        LinkedHashMap<String, EnchantmentOption> preset = presets.get(name);
+        if (preset == null) return;
+        Registry<Enchantment> enchantmentRegistry = getEnchantmentRegistry();
+        enchantments.forEach((enchantment, opt) -> {
+            String key = enchantmentRegistry.wrapAsHolder(enchantment).unwrapKey().orElseThrow().identifier().toString();
+            EnchantmentOption p = preset.get(key);
+            if (p != null) {
+                opt.setEnabled(p.isEnabled());
+                opt.setLevel(p.getLevel());
+                opt.setMaxPrice(p.getMaxPrice());
+            } else {
+                opt.setEnabled(false);
+            }
+        });
+    }
+
+    public void savePreset(String name) {
+        Registry<Enchantment> enchantmentRegistry = getEnchantmentRegistry();
+        LinkedHashMap<String, EnchantmentOption> preset = new LinkedHashMap<>();
+        enchantments.forEach((enchantment, opt) -> {
+            String key = enchantmentRegistry.wrapAsHolder(enchantment).unwrapKey().orElseThrow().identifier().toString();
+            preset.put(key, new EnchantmentOption(enchantment, opt.isEnabled(), opt.getLevel(), opt.getMaxPrice()));
+        });
+        presets.put(name, preset);
+        save();
+    }
+
+    public void deletePreset(String name) {
+        presets.remove(name);
+        save();
     }
 
     private void sortEnchantmentsMap() {

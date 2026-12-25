@@ -14,7 +14,7 @@ public class HudUtils {
 
     // Overlay messaages
     public static void overlayMessage(Component text, boolean tinted){
-        if (Minecraft.getInstance() == null) return;
+        if (Minecraft.getInstance() == null || Minecraft.getInstance().player == null) return;
         Minecraft.getInstance().player.sendOverlayMessage(text);
     }
 
@@ -32,3 +32,4 @@ public class HudUtils {
     }
 
 }
+

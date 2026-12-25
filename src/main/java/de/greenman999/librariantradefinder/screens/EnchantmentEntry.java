@@ -95,6 +95,15 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
 
         context.text(textRenderer, enchantmentText, 8, y + 4, 0xFFFFFFFF);
 
+        // Show info tooltip when hovering name area
+        if (mouseX >= x && mouseX < levelX - 28 && mouseY > y && mouseY < y + entryHeight - 4) {
+            java.util.ArrayList<Component> tip = new java.util.ArrayList<>();
+            tip.add(enchantmentText.copy().withStyle(ChatFormatting.AQUA));
+            tip.add(Component.literal("Max level: " + enchantment.getMaxLevel()).withStyle(ChatFormatting.GRAY));
+            tip.add(Component.literal("Applies to: " + guessCategoryName()).withStyle(ChatFormatting.DARK_GRAY));
+            context.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tip, mouseX, y + 32);
+        }
+
         matrices.pushMatrix();
         matrices.translate(0, 0);
         maxPriceField.setX(maxPriceX);
@@ -179,5 +188,19 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         }
         return false;
     }
-}
 
+    private String guessCategoryName() {
+        String id = "";
+        try {
+            var reg = Minecraft.getInstance().level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            id = reg.wrapAsHolder(enchantment).unwrapKey().map(k -> k.identifier().getPath().toLowerCase(java.util.Locale.ROOT)).orElse("");
+        } catch (Exception ignored) {}
+        if (id.contains("sharpness") || id.contains("smite") || id.contains("bane") || id.contains("knockback") || id.contains("fire_aspect") || id.contains("looting") || id.contains("sweeping") || id.contains("breach") || id.contains("density") || id.contains("wind_burst")) return "Weapon/Mace";
+        if (id.contains("protection") || id.contains("feather") || id.contains("thorns") || id.contains("respiration") || id.contains("aqua") || id.contains("depth_strider") || id.contains("frost_walker") || id.contains("soul_speed") || id.contains("swift_sneak") || id.contains("binding") ) return "Armor";
+        if (id.contains("efficiency") || id.contains("silk_touch") || id.contains("fortune") || id.contains("unbreaking") || id.contains("mending")) return "Tools/Universal";
+        if (id.contains("power") || id.contains("punch") || id.contains("flame") || id.contains("infinity") || id.contains("multishot") || id.contains("piercing") || id.contains("quick_charge")) return "Bow/Crossbow";
+        if (id.contains("loyalty") || id.contains("riptide") || id.contains("channeling") || id.contains("impaling") || id.contains("lure") || id.contains("luck_of_the_sea")) return "Trident/Fishing";
+        if (id.contains("vanishing")) return "Curse (any item)";
+        return "Various";
+    }
+}

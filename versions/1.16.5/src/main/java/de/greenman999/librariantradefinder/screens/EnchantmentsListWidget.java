@@ -25,6 +25,7 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
 
     public GrayButtonWidget resetButton;
     public GrayButtonWidget minMaxButton;
+    public GrayButtonWidget clearSearchButton;
     public EditBox searchField;
     public GrayButtonWidget filterButton;
     public int top;
@@ -40,7 +41,7 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
         rebuildEntries();
 
         String hint = new TranslatableComponent("tradefinderui.search").getString();
-        this.searchField = new EditBox(Minecraft.getInstance().font, 5, 24, Math.max(40, width), 16, new TranslatableComponent("tradefinderui.search"));
+        this.searchField = new EditBox(Minecraft.getInstance().font, 5, 24, Math.max(40, width - 18), 16, new TranslatableComponent("tradefinderui.search"));
         this.searchField.setMaxLength(64);
         this.searchField.setSuggestion(hint);
         this.searchField.setResponder(s -> {
@@ -48,6 +49,22 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
             this.query = s.toLowerCase(Locale.ROOT).trim();
             rebuildEntries();
         });
+
+        this.clearSearchButton = GrayButtonWidget.builder(new net.minecraft.network.chat.TextComponent("×").withStyle(ChatFormatting.GRAY), (buttonWidget) -> {
+                    this.searchField.setValue("");
+                    this.query = "";
+                    this.filter = "all";
+                    if (this.filterButton != null) {
+                        this.filterButton.setMessage(filterLabel());
+                        this.filterButton.setIcon(filterIcon());
+                    }
+                    rebuildEntries();
+                })
+                .color(0x552A2024)
+                .borderColor(0x55999999)
+                .bounds(width - 11, 24, 16, 16)
+                .tooltip(null)
+                .build();
 
         int rightEdge = width + 5;
         int resetW = 50;

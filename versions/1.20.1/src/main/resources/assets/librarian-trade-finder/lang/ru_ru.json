@@ -133,5 +133,10 @@
     "tradefinderui.status.target-auto": "Цель: Авто-поиск при старте",
     "tradefinderui.status.selected-count": "Активно: %s (%s)",
     "tradefinderui.status.none-selected": "Активно: 0 — выберите чары или пресет",
-    "tradefinderui.status.controls-hint": "[%s] Выбор · [%s] Пуск · [%s] Меню · /tf help"
+    "tradefinderui.status.controls-hint": "[%s] Выбор · [%s] Пуск · [%s] Меню · /tf help",
+    "librarian-trade-finder.error.too-far": "Поиск остановлен: вы слишком далеко от кафедры или библиотекаря.",
+    "tradefinderui.tooltip.right-click-minmax": "ПКМ: включить с МАКС. уровнем и МИН. ценой",
+    "tradefinderui.search.clear": "Очистить поиск и сбросить фильтр",
+    "tradefinderui.preset.cycle": "Переключить сохранённый пресет",
+    "tradefinderui.preset.cycle.empty": "Сохранённых пресетов ещё нет."
 }

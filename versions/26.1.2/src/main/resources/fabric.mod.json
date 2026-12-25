@@ -1,4 +1,4 @@
-﻿{
+{
 	"schemaVersion": 1,
 	"id": "librarian-trade-finder",
 	"version": "${version}",
@@ -30,7 +30,7 @@
 	"accessWidener" : "librarian-trade-finder.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.19.2",
-		"minecraft": ">=26.1",
+		"minecraft": "~26.1",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

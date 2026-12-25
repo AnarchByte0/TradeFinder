@@ -102,9 +102,12 @@ public final class EnchantmentMeta {
             case "mending", "efficiency", "protection", "power", "loyalty", "luck_of_the_sea" -> 0;
             case "unbreaking", "fortune" -> 1;
             case "silk_touch" -> 2;
-            case "breach", "density", "wind_burst", "aqua_affinity", "respiration", "multishot", "piercing", "quick_charge" -> 10;
-            case "lunge", "swift_sneak" -> 20;
+            case "breach", "density", "wind_burst" -> 10;
+            case "lunge" -> 20;
+            case "aqua_affinity", "respiration" -> 10;
+            case "swift_sneak" -> 20;
             case "feather_falling", "depth_strider", "frost_walker", "soul_speed" -> 30;
+            case "multishot", "piercing", "quick_charge" -> 10;
             default -> 0;
         };
         return base + sub;

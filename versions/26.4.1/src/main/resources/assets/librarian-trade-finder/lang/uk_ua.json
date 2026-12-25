@@ -133,5 +133,10 @@
     "tradefinderui.status.target-auto": "Ціль: Авто-пошук при старті",
     "tradefinderui.status.selected-count": "Активно: %s (%s)",
     "tradefinderui.status.none-selected": "Активно: 0 — виберіть чари або пресет",
-    "tradefinderui.status.controls-hint": "[%s] Вибір · [%s] Пуск · [%s] Меню · /tf help"
+    "tradefinderui.status.controls-hint": "[%s] Вибір · [%s] Пуск · [%s] Меню · /tf help",
+    "librarian-trade-finder.error.too-far": "Пошук зупинено: ви занадто далеко від кафедри або бібліотекаря.",
+    "tradefinderui.tooltip.right-click-minmax": "ПКМ: увімкнути з МАКС. рівнем і МІН. ціною",
+    "tradefinderui.search.clear": "Очистити пошук і скинути фільтр",
+    "tradefinderui.preset.cycle": "Перемкнути збережений пресет",
+    "tradefinderui.preset.cycle.empty": "Збережених пресетів ще немає."
 }

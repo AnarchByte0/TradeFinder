@@ -86,8 +86,10 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
 
         if (!maxPriceField.getValue().isEmpty() && !maxPriceField.canConsumeInput()) {
             int parsed = parseIntOrDefault(maxPriceField.getValue(), 64);
-            if (parsed > 64 || parsed < 5) {
+            if (parsed > 64) {
                 maxPriceField.setValue("64");
+            } else if (parsed < 5) {
+                maxPriceField.setValue("5");
             }
         }
         if (!levelField.getValue().isEmpty() && !levelField.canConsumeInput()) {
@@ -152,6 +154,7 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
             if (EnchantmentMeta.isDoublePriceTreasure(enchantment)) {
                 tip.add(Component.translatable("tradefinderui.tooltip.treasure").withStyle(ChatFormatting.GOLD));
             }
+            tip.add(Component.translatable("tradefinderui.tooltip.right-click-minmax").withStyle(ChatFormatting.DARK_GRAY));
             context.setComponentTooltipForNextFrame(mc.font, tip, mouseX, y + 26);
         }
 
@@ -204,6 +207,17 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         int reservedRight = enabled ? (25 + 38 + 20) : 0;
         if (mouseX > this.x && mouseX < this.x + this.entryWidth - reservedRight
                 && mouseY > this.y && mouseY < rowBottom) {
+            if (click.button() == 1) {
+                int maxLvl = enchantment.getMaxLevel();
+                int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
+                enabled = true;
+                enchantmentOption.setEnabled(true);
+                enchantmentOption.setLevel(maxLvl);
+                enchantmentOption.setMaxPrice(minPrice);
+                levelField.setValue(String.valueOf(maxLvl));
+                maxPriceField.setValue(String.valueOf(minPrice));
+                return true;
+            }
             enabled = !enabled;
             enchantmentOption.setEnabled(enabled);
             return true;

@@ -133,5 +133,10 @@
     "tradefinderui.status.target-auto": "Ziel: Auto-Suche beim Start",
     "tradefinderui.status.selected-count": "Aktiv: %s (%s)",
     "tradefinderui.status.none-selected": "Aktiv: 0 — wähle Verz. oder Preset",
-    "tradefinderui.status.controls-hint": "[%s] Wahl · [%s] Start · [%s] UI · /tf help"
+    "tradefinderui.status.controls-hint": "[%s] Wahl · [%s] Start · [%s] UI · /tf help",
+    "librarian-trade-finder.error.too-far": "Suche gestoppt: zu weit vom Lesepult oder Bibliothekar entfernt.",
+    "tradefinderui.tooltip.right-click-minmax": "Rechtsklick: MAX. Stufe & MIN. Preis aktivieren",
+    "tradefinderui.search.clear": "Suche & Filter zurücksetzen",
+    "tradefinderui.preset.cycle": "Gespeicherte Presets durchschalten",
+    "tradefinderui.preset.cycle.empty": "Noch keine Presets gespeichert."
 }

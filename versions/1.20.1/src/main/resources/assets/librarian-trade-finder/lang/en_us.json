@@ -133,5 +133,10 @@
     "tradefinderui.status.target-auto": "Target: Auto-detect on start",
     "tradefinderui.status.selected-count": "Active: %s (%s)",
     "tradefinderui.status.none-selected": "Active: 0 — pick enchants or a preset",
-    "tradefinderui.status.controls-hint": "[%s] Select · [%s] Run · [%s] UI · /tf help"
+    "tradefinderui.status.controls-hint": "[%s] Select · [%s] Run · [%s] UI · /tf help",
+    "librarian-trade-finder.error.too-far": "Stopped searching: too far from lectern or librarian.",
+    "tradefinderui.tooltip.right-click-minmax": "Right-click: enable with MAX level & MIN price",
+    "tradefinderui.search.clear": "Clear search & reset filter",
+    "tradefinderui.preset.cycle": "Cycle through saved presets",
+    "tradefinderui.preset.cycle.empty": "No saved presets yet."
 }

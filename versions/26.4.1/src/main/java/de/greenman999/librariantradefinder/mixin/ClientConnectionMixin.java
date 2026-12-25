@@ -136,8 +136,14 @@ public class ClientConnectionMixin {
                 Component name = Enchantment.getFullname(Holder.direct(m.enchantment), m.level);
                 int curedPrice = Math.max(1, m.price - 20);
                 MutableComponent line = Component.literal("\n - ").withStyle(ChatFormatting.GRAY)
-                   .append(name.copy().withStyle(ChatFormatting.AQUA))
-                   .append(Component.literal(" | ").withStyle(ChatFormatting.GRAY)).append(Component.translatable("librarian-trade-finder.found.trade", m.price, Component.translatable("item.minecraft.emerald"), curedPrice).withStyle(ChatFormatting.YELLOW)); if (m.bookPrice > 0) { line.append(Component.literal(" + " + m.bookPrice + " ").withStyle(ChatFormatting.GRAY)).append(Component.translatable("item.minecraft.book").withStyle(ChatFormatting.WHITE)); } msg.append(line);
+                        .append(name.copy().withStyle(ChatFormatting.AQUA))
+                        .append(Component.literal(" | ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.translatable("librarian-trade-finder.found.trade", m.price, Component.translatable("item.minecraft.emerald"), curedPrice).withStyle(ChatFormatting.YELLOW));
+                if (m.bookPrice > 0) {
+                    line.append(Component.literal(" + " + m.bookPrice + " ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.translatable("item.minecraft.book").withStyle(ChatFormatting.WHITE));
+                }
+                msg.append(line);
             }
             mc.player.sendSystemMessage(msg.withStyle(ChatFormatting.GREEN));
 

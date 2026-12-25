@@ -48,7 +48,7 @@ public class TradeFinder {
     public static Enchantment enchantment = null;
     public static int maxBookPrice = 0;
     public static int minLevel = 0;
-    public static int tries = 0;
+    public static volatile int tries = 0;
 
     private static Vec3 prevPos = null;
     private static int placeDelay = 3;
@@ -89,6 +89,13 @@ public class TradeFinder {
         return villager != null && lecternPos != null && !villager.removed;
     }
 
+    public static boolean isTargetInRange() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.player == null || !hasValidTarget()) return false;
+        Vec3 pos = mc.player.position();
+        return pos.distanceTo(Vec3.atCenterOf(lecternPos)) <= 5.5 && pos.distanceTo(villager.position()) <= 6.5;
+    }
+
     public static int searchList() {
         if (TradeFinderConfig.INSTANCE.enchantments.values().stream().noneMatch(e -> e.enabled)) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.search.no-enchantments"));
@@ -99,6 +106,11 @@ public class TradeFinder {
         }
         if (!hasValidTarget()) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
+            stop();
+            return 0;
+        }
+        if (!isTargetInRange()) {
+            HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "librarian-trade-finder.error.too-far"));
             stop();
             return 0;
         }
@@ -119,6 +131,11 @@ public class TradeFinder {
         }
         if (!hasValidTarget()) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
+            stop();
+            return 0;
+        }
+        if (!isTargetInRange()) {
+            HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "librarian-trade-finder.error.too-far"));
             stop();
             return 0;
         }
@@ -228,6 +245,11 @@ public class TradeFinder {
 
         if ((TradeFinder.villager == null || TradeFinder.lecternPos == null || TradeFinder.villager.removed) && state != TradeState.SELECT_MANUAL) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
+            stop();
+            return;
+        }
+        if (state != TradeState.SELECT_MANUAL && !isTargetInRange()) {
+            HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "librarian-trade-finder.error.too-far"));
             stop();
             return;
         }

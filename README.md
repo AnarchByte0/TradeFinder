@@ -1,63 +1,74 @@
 ﻿# TradeFinder
 
-A Fabric mod that helps you find the enchantments you need from a Librarian Villager.
+A Fabric mod that automates finding librarian villager book trades — redesigned UI with item icons, category sorting, quick presets, smart auto-detection, native Minecraft localization, and multi-version builds for **Minecraft `1.16.5` – `26.4.1`**.
 
-> **Continuation of [LibrarianTradeFinder](https://github.com/Greeenman999/LibrarianTradeFinder) by Greenman999.**  
-> This repository continues development under the name **TradeFinder**.
-
-## Demo
-
-https://user-images.githubusercontent.com/81023792/215837935-cf4967b6-59c7-4fef-88cf-0eba47f0b69f.mp4
-
-## Installation
-
-Download from [Modrinth](https://modrinth.com/project/tradefinder) or from the [Releases](https://github.com/AnarchByte0/TradeFinder/releases) page (when available).
+> **Continuation of [LibrarianTradeFinder](https://github.com/Greeenman999/LibrarianTradeFinder) by Greenman999.**
 
 [![Modrinth](https://img.shields.io/badge/Modrinth-TradeFinder-1bd96a?logo=modrinth&logoColor=white)](https://modrinth.com/project/tradefinder)
 
-Or build from source:
+## Download & Installation
+
+Download the matching JAR from [GitHub Releases](https://github.com/AnarchByte0/TradeFinder/releases) (includes `SHA256SUMS.txt`) or [Modrinth](https://modrinth.com/project/tradefinder).
+
+### Supported Minecraft Versions (16 targets)
+
+`1.16.5` · `1.17.1` · `1.18.2` · `1.19.2` · `1.19.4` · `1.20.1` · `1.20.4` · `1.20.6` · `1.21.1` · `1.21.4` · `1.21.8` · `1.21.11` · `26.1.2` · `26.2` · `26.3` · `26.4.1`
+
+See [versions/README.md](versions/README.md) for Java, Fabric Loader, and Fabric API versions.
+
+## Key Features
+
+- **Organized enchantment browser**: sorted into **General (`Mending`, `Unbreaking`)**, **Tool**, **Weapon** (Sword → Mace → Spear), **Armor** (General → Helmet → Leggings → Boots), **Bow/Crossbow**, **Trident**, **Fishing**, **Curses**, and **Other**, with Minecraft item icons and color-coded accents.
+- **Fast selection**:
+  - **Left-click** an enchantment to toggle it on/off.
+  - **Right-click** an enchantment to enable it instantly with **max level & vanilla minimum emerald price**.
+  - **Mouse wheel** over price/level fields to adjust values.
+  - **Dynamic price tooltips** showing exact vanilla emerald ranges (including 2× treasure prices for `Mending`, `Frost Walker`, curses, etc.).
+- **Search, Filter & Quick Reset**: live search by name/id/category, category filter button, `×` clear button, `Min$` bulk setter, and `Reset`.
+- **1-Click Built-in Quick Presets**: `Mending`, `Best Tools`, `Best Armor`, `Best Sword`, `Best Bow`, `Trident/Mace` (all set to max level + minimum emerald price).
+- **Custom Presets**: save, cycle (`▾`), load, and delete custom presets (with tab completion in commands).
+- **Live Status & Controls panel** + dynamic **Start / Stop** button right inside the UI.
+- **Smart Safety & Auto-Detect**: automatically finds the nearest librarian & lectern on start if none selected, stops cleanly when axe durability is low, out of lecterns, max tries reached, or out of range.
+- **Localization**: Ukrainian (`uk_ua`), English (`en_us`), Russian (`ru_ru`), German (`de_de`), Chinese (`zh_cn`), plus Minecraft's built-in translation keys (`options.on`, `options.off`, emerald/book names, live enchantment names).
+
+## Keybindings (configurable)
+
+| Action | Default |
+| --- | --- |
+| Select Lectern & Librarian (auto fallback) | `I` |
+| Start / Stop Search | `O` |
+| Open Config UI | `C` |
+
+## Commands (`/tf` or `/tradefinder`)
+
+| Command | Description |
+| --- | --- |
+| `/tf` / `/tf ui` / `/tf config` | Open the settings UI |
+| `/tf help` | Show command & keybind summary |
+| `/tf status` | Show state, target coordinates/distance, active enchantments & mode |
+| `/tf select [manual\|auto]` | Select lectern & librarian (auto-detects nearby if not looking at a lectern) |
+| `/tf auto` | Auto-detect nearest librarian & lectern |
+| `/tf start` / `/tf search` | Start searching for enabled enchantments |
+| `/tf search <enchant> best\|min` | Search max level at vanilla minimum emerald price |
+| `/tf search <enchant> [lvl] [maxPrice]` | Search a single enchantment |
+| `/tf minmax` | Set all selected enchantments to max level & minimum price |
+| `/tf preset quick <id>` | Apply built-in preset (`mending`, `tools`, `armor`, `sword`, `bow`, `trident_mace`) |
+| `/tf preset save\|load\|delete\|list [name]` | Manage custom presets (tab-completed) |
+| `/tf stop` | Stop searching |
+
+## Building from Source
 
 ```bash
-git clone https://github.com/AnarchByte0/TradeFinder.git
-cd TradeFinder
+# Root project (MC 26.4.1)
+./gradlew build
+
+# Specific version (e.g. 1.21.11 or 1.16.5)
+cd versions/1.21.11
 ./gradlew build
 ```
 
-The compiled jar will be in `build/libs/`.
+Output JARs are written to `build/libs/tradefinder-<version>-<mc>.jar`.
 
-### If you are playing on a server using an old minecraft version consider using [ViaFabric](https://modrinth.com/mod/viafabric) to use the latest client version.
+## License
 
-## Usage
-
-1. Encase the villager in a 1x1 area.
-2. Place down a Lectern in front of the villager.
-3. (Optional) Set Keybindings (Open Config Screen [Default: `C`], Start/Stop Search [Default: `O`], Select Lectern [Default: `I`])
-4. Look at the Lectern and either press keybinding to Select (Default: `I`) or execute `/tradefinder select`.
-5. Put enough lecterns in your <u>off-hand</u> and an axe in your main-hand. The faster the axe can break the lectern, the faster the mod will be able to search.
-6. Open Config Screen with the keybinding (Default: `C`) or execute `/tradefinder config`.
-7. On the left side, select the enchantments you want to search for, by simply clicking on them. Then enter the maximum price and level you want to search for.
-8. Configure the other settings on the right to your liking.
-9. Either press the Button `Start Search`, exit the config screen and press the keybinding to start the search (Default: `O`) or execute `/tradefinder start`.
-10. If you want to stop the search before you found the enchantment, execute `/tradefinder stop` or press the keybinding (Default: `O`).
-
-<details>
-<summary><u>Usage Demo Video</u></summary>
-https://youtu.be/yM-0zCL1qAw
-</details>
-
-## Common Issues
-
-- The error: "You are not looking at a lectern."
-  - Make sure you are looking at the lectern and not the villager.
-- The lectern doesn't get broken.
-  - Some anti-cheats can prevent breaking the lectern or interacting with the villager if you are not looking at it.
-- My Lecterns are disappearing.
-  - Sometimes the lecterns dropped, can get behind the lectern or somewhere else. Stop the mod, break the lectern, and try to find all the items. Then start the search again.
-
-If you have any issues, create an issue on [GitHub](https://github.com/AnarchByte0/TradeFinder/issues).
-
-## Credits
-
-- Original project: [LibrarianTradeFinder](https://github.com/Greeenman999/LibrarianTradeFinder) by [Greenman999](https://github.com/Greeenman999).
-- License: [GPL-3.0](LICENSE) (same as the original project).
-
+[GPL-3.0](LICENSE) (same as the original project).

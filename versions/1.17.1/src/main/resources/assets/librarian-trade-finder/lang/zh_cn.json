@@ -133,5 +133,10 @@
     "tradefinderui.status.target-auto": "目标：启动时自动检测",
     "tradefinderui.status.selected-count": "已选：%s（%s）",
     "tradefinderui.status.none-selected": "已选：0 — 请选择附魔或预设",
-    "tradefinderui.status.controls-hint": "[%s] 选择 · [%s] 运行 · [%s] 界面 · /tf help"
+    "tradefinderui.status.controls-hint": "[%s] 选择 · [%s] 运行 · [%s] 界面 · /tf help",
+    "librarian-trade-finder.error.too-far": "已停止搜索：距离讲台或图书管理员过远。",
+    "tradefinderui.tooltip.right-click-minmax": "右键：以最高等级和最低价格启用",
+    "tradefinderui.search.clear": "清空搜索并重置筛选",
+    "tradefinderui.preset.cycle": "切换已保存的预设",
+    "tradefinderui.preset.cycle.empty": "暂无已保存的预设。"
 }

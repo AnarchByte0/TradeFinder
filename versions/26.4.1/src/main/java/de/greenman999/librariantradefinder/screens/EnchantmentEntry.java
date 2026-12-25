@@ -88,8 +88,10 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
 
         if (!maxPriceField.getValue().isEmpty() && !maxPriceField.canConsumeInput()) {
             int parsed = parseIntOrDefault(maxPriceField.getValue(), 64);
-            if (parsed > 64 || parsed < 5) {
+            if (parsed > 64) {
                 maxPriceField.setValue("64");
+            } else if (parsed < 5) {
+                maxPriceField.setValue("5");
             }
         }
         if (!levelField.getValue().isEmpty() && !levelField.canConsumeInput()) {
@@ -154,6 +156,7 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
             if (EnchantmentMeta.isDoublePriceTreasure(enchantment)) {
                 tip.add(Component.translatable("tradefinderui.tooltip.treasure").withStyle(ChatFormatting.GOLD));
             }
+            tip.add(Component.translatable("tradefinderui.tooltip.right-click-minmax").withStyle(ChatFormatting.DARK_GRAY));
             context.setComponentTooltipForNextFrame(mc.font, tip, mouseX, y + 26);
         }
 
@@ -170,31 +173,36 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         matrices.popMatrix();
 
         if (maxPriceField.canConsumeInput()) {
-            context.setComponentTooltipForNextFrame(mc.font, List.of(
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.1").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.2").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.3").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.4").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.5").withStyle(ChatFormatting.GRAY)
-            ), maxPriceField.getX() - 8, y + 26);
+            context.setComponentTooltipForNextFrame(mc.font, buildDynamicPriceTooltip(false), maxPriceField.getX() - 8, y + 26);
         }
 
         if (hovered && mouseX > maxPriceX - 18 && mouseX < maxPriceX && mouseY > y && mouseY < rowBottom && enabled && !maxPriceField.canConsumeInput()) {
-            context.setComponentTooltipForNextFrame(mc.font, List.of(
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.title").withStyle(ChatFormatting.GREEN),
-                    Component.empty(),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.1").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.2").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.3").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.4").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.5").withStyle(ChatFormatting.GRAY)
-            ), mouseX, y + 26);
+            context.setComponentTooltipForNextFrame(mc.font, buildDynamicPriceTooltip(true), mouseX, y + 26);
         }
         if (hovered && mouseX > levelX - 20 && mouseX < levelX && mouseY > y && mouseY < rowBottom && enabled && !maxPriceField.canConsumeInput()) {
             context.setComponentTooltipForNextFrame(mc.font, List.of(
                     Component.translatable("tradefinderui.enchantments.level.tooltip").withStyle(ChatFormatting.GREEN)
             ), mouseX, y + 26);
         }
+    }
+
+    private List<Component> buildDynamicPriceTooltip(boolean withTitle) {
+        ArrayList<Component> lines = new ArrayList<>();
+        if (withTitle) {
+            lines.add(Component.translatable("tradefinderui.enchantments.price.tooltip.title").withStyle(ChatFormatting.GREEN));
+            lines.add(Component.empty());
+        }
+        int maxLvl = Math.max(1, enchantment.getMaxLevel());
+        for (int lvl = 1; lvl <= maxLvl; lvl++) {
+            int minP = EnchantmentMeta.getMinEmeraldPrice(enchantment, lvl);
+            int maxP = EnchantmentMeta.getMaxEmeraldPrice(enchantment, lvl);
+            lines.add(Component.translatable("tradefinderui.tooltip.price-range", lvl, minP, maxP,
+                    Component.translatable("item.minecraft.emerald")).withStyle(ChatFormatting.GRAY));
+        }
+        if (EnchantmentMeta.isDoublePriceTreasure(enchantment)) {
+            lines.add(Component.translatable("tradefinderui.tooltip.treasure").withStyle(ChatFormatting.GOLD));
+        }
+        return lines;
     }
 
     @Override
@@ -206,6 +214,17 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         int reservedRight = enabled ? (25 + 38 + 20) : 0;
         if (mouseX > this.x && mouseX < this.x + this.entryWidth - reservedRight
                 && mouseY > this.y && mouseY < rowBottom) {
+            if (click.button() == 1) {
+                int maxLvl = enchantment.getMaxLevel();
+                int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
+                enabled = true;
+                enchantmentOption.setEnabled(true);
+                enchantmentOption.setLevel(maxLvl);
+                enchantmentOption.setMaxPrice(minPrice);
+                levelField.setValue(String.valueOf(maxLvl));
+                maxPriceField.setValue(String.valueOf(minPrice));
+                return true;
+            }
             enabled = !enabled;
             enchantmentOption.setEnabled(enabled);
             return true;

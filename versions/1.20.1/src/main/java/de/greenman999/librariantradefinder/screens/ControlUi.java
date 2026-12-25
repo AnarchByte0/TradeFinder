@@ -176,12 +176,13 @@ public class ControlUi extends Screen {
         enchantmentsListWidget = new EnchantmentsListWidget(this.minecraft, leftWidth, Math.max(44, this.height - 48), 44, 22);
         enchantmentsListWidget.searchField.setX(5);
         enchantmentsListWidget.searchField.setY(24);
-        enchantmentsListWidget.searchField.setWidth(leftWidth);
+        enchantmentsListWidget.searchField.setWidth(Math.max(40, leftWidth - 18));
         this.addRenderableWidget(enchantmentsListWidget);
         this.addRenderableWidget(enchantmentsListWidget.resetButton);
         this.addRenderableWidget(enchantmentsListWidget.minMaxButton);
         this.addRenderableWidget(enchantmentsListWidget.filterButton);
         this.addRenderableWidget(enchantmentsListWidget.searchField);
+        this.addRenderableWidget(enchantmentsListWidget.clearSearchButton);
 
         // Right panel: 2x3 Settings toggle grid
         this.addRenderableWidget(GrayButtonWidget.builder(getShortToggle("tradefinderui.options.short.tp", LibrarianTradeFinder.getConfig().tpToVillager), (b) -> {
@@ -291,16 +292,34 @@ public class ControlUi extends Screen {
         addQuickPresetButton(17, rx2, 169, hw2, "trident_mace", "tradefinderui.quick-preset.trident_mace", Items.TRIDENT);
 
         // Custom Presets Row
-        int btnSaveW = 48;
-        int btnLoadW = 48;
-        int btnDelW = 20;
-        int presetFieldWidth = Math.max(36, rw - btnSaveW - btnLoadW - btnDelW - 6);
+                int btnCycleW = 16;
+        int btnSaveW = 46;
+        int btnLoadW = 46;
+        int btnDelW = 18;
+        int presetFieldWidth = Math.max(32, rw - btnCycleW - btnSaveW - btnLoadW - btnDelW - 8);
         presetNameField = new EditBox(Minecraft.getInstance().font, rx, 209, presetFieldWidth, 18, Component.translatable("tradefinderui.preset.name"));
         presetNameField.setMaxLength(32);
         presetNameField.setValue("default");
         this.addRenderableWidget(presetNameField);
 
         int btnX = rx + presetFieldWidth + 2;
+        this.addRenderableWidget(GrayButtonWidget.builder(Component.literal("▾"), (b) -> {
+                    java.util.ArrayList<String> keys = new java.util.ArrayList<>(LibrarianTradeFinder.getConfig().presets.keySet());
+                    if (keys.isEmpty()) {
+                        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "tradefinderui.preset.cycle.empty"));
+                        return;
+                    }
+                    String cur = presetNameField.getValue().trim();
+                    int idx = keys.indexOf(cur);
+                    presetNameField.setValue(keys.get((idx + 1) % keys.size()));
+                })
+                .bounds(btnX, 209, btnCycleW, 18)
+                .color(0x55222238)
+                .borderColor(0x55AAAADD)
+                .id(18)
+                .tooltip(Tooltip.create(Component.translatable("tradefinderui.preset.cycle")))
+                .build());
+        btnX += btnCycleW + 2;
         this.addRenderableWidget(GrayButtonWidget.builder(Component.translatable("tradefinderui.preset.save"), (b) -> {
                     String name = presetNameField.getValue().trim();
                     if (!name.isEmpty()) {

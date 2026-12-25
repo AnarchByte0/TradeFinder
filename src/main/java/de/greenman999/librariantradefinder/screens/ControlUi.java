@@ -26,21 +26,21 @@ public class ControlUi extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        this.extractBackground(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        this.extractBackground(context);
         context.fill(this.width / 2, 4, this.width / 2 + 1, this.height - 5, 0xFFC7C0C0);
 
         context.fill(this.width / 2 + 6, 5, this.width - 5, 20, 0x3FC7C0C0);
         context.text(Minecraft.getInstance().font, Component.translatable("tradefinderui.options.title"), this.width / 2 + 10, 9, 0xFFFFFFFF);
         for (Renderable drawable : this.renderables) {
-            drawable.extractRenderState(context, mouseX, mouseY, delta);
+            drawable.extractRenderState(context);
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         if (this.minecraft != null && this.minecraft.level == null) {
-            this.extractPanorama(context, deltaTicks);
+            this.extractPanorama(context);
         } else {
             context.fill(0, 0, this.width, this.height, 0x90202020);
         }
@@ -52,7 +52,7 @@ public class ControlUi extends Screen {
     protected void init() {
         this.addRenderableWidget(GrayButtonWidget.builder(Component.translatable("tradefinderui.buttons.save"), (buttonWidget) -> {
                     if (this.minecraft != null) {
-                        this.minecraft.setScreen(this.parent);
+                        this.minecraft.gui.setScreen(this.parent);
                     }
                     LibrarianTradeFinder.getConfig().save();
                 })
@@ -67,11 +67,11 @@ public class ControlUi extends Screen {
                                                 .withStyle(ChatFormatting.RED)
                                 );
 
-                                minecraft.setScreen(this.parent);
+                                minecraft.gui.setScreen(this.parent);
                             }else {
                                 TradeFinder.searchList();
                                 if (this.minecraft != null) {
-                                    this.minecraft.setScreen(this.parent);
+                                    this.minecraft.gui.setScreen(this.parent);
                                 }
                                 LibrarianTradeFinder.getConfig().save();
                             }
@@ -193,3 +193,4 @@ public class ControlUi extends Screen {
     }
 
 }
+

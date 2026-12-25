@@ -48,7 +48,10 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+    public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
+        Minecraft mc = Minecraft.getInstance();
+        int mouseX = (int)mc.mouseHandler.getScaledXPos(mc.getWindow());
+        int mouseY = (int)mc.mouseHandler.getScaledYPos(mc.getWindow());
         Matrix3x2fStack matrices = context.pose();
         int x = this.getX();
         int y = this.getY();
@@ -96,11 +99,11 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         matrices.translate(0, 0);
         maxPriceField.setX(maxPriceX);
         maxPriceField.setY(y + 1);
-        maxPriceField.extractRenderState(context, mouseX, mouseY, deltaTicks);
+        maxPriceField.extractRenderState(context);
 
         levelField.setX(levelX);
         levelField.setY(y + 1);
-        levelField.extractRenderState(context, mouseX, mouseY, deltaTicks);
+        levelField.extractRenderState(context);
         matrices.popMatrix();
 
         if (maxPriceField.canConsumeInput()) {
@@ -165,15 +168,16 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         // 'amount' is +1.0 or -1.0, sometimes +2.0 or +3.0 for mouse wheels that (physically) snap to positions.
         // There are also mouse wheels that scroll smoothly; the current implementation maybe doesn't work properly with them
         if (maxPriceField.isMouseOver(mouseX, mouseY)){
-            enchantmentOption.setMaxPrice(Mth.clamp((int) (enchantmentOption.getMaxPrice() + verticalAmount), 5, 64));
+            enchantmentOption.setMaxPrice(Math.clamp((int) (enchantmentOption.getMaxPrice() + verticalAmount), 5, 64));
             maxPriceField.setValue(String.valueOf(enchantmentOption.getMaxPrice()));
             return true;
         }
         else if (levelField.isMouseOver(mouseX, mouseY)){
-            enchantmentOption.setLevel(Mth.clamp((int) (enchantmentOption.getLevel() + verticalAmount), 1, enchantment.getMaxLevel()));
+            enchantmentOption.setLevel(Math.clamp((int) (enchantmentOption.getLevel() + verticalAmount), 1, enchantment.getMaxLevel()));
             levelField.setValue(String.valueOf(enchantmentOption.getLevel()));
             return true;
         }
         return false;
     }
 }
+

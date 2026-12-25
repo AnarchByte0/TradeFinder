@@ -21,7 +21,7 @@ public class GrayButtonWidget extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    protected void extractContents(GuiGraphicsExtractor context) {
         this.setFocused(false);
         Matrix3x2fStack matrices = context.pose();
         matrices.pushMatrix();

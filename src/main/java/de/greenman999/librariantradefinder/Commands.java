@@ -30,7 +30,7 @@ public class Commands {
                         }))
                         .executes(context -> (TradeFinder.select() ? 1 : 0)))
                     .then(literal("search").executes(context -> TradeFinder.searchList())
-                        .then(argument("enchantment", ResourceArgument.resource(registryAccess, Registries.ENCHANTMENT)).executes(context -> {
+                        .then(argument("enchantment", ResourceArgument.resource(Registries.ENCHANTMENT)).executes(context -> {
                             Holder<Enchantment> enchantmentRegistryEntry = context.getArgument("enchantment", Holder.class);
                             Enchantment enchantment = enchantmentRegistryEntry.value();
 
@@ -67,3 +67,4 @@ public class Commands {
         });
     }
 }
+

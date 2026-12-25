@@ -423,7 +423,13 @@ public class TradeFinder {
                 menu.tryMoveItems(recipeIdx);
                 player.connection.send(new ServerboundSelectTradePacket(recipeIdx));
                 if (mc.gameMode != null) {
-                    mc.gameMode.handleInventoryMouseClick(menu.containerId, 2, 0, ClickType.QUICK_MOVE, player);
+                    mc.gameMode.handleInventoryMouseClick(menu.containerId, 2, 0, ClickType.PICKUP, player);
+                    for (int s = 3; s < menu.slots.size(); s++) {
+                        if (!menu.slots.get(s).hasItem()) {
+                            mc.gameMode.handleInventoryMouseClick(menu.containerId, s, 0, ClickType.PICKUP, player);
+                            break;
+                        }
+                    }
                 }
                 player.closeContainer();
                 boolean shouldDc = LibrarianTradeFinder.getConfig().autoDisconnect;

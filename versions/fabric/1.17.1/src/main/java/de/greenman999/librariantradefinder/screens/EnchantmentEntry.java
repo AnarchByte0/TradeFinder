@@ -199,9 +199,11 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
 
         int rowBottom = this.y + this.entryHeight - 2;
-        int reservedRight = enabled ? (25 + 38 + 20) : 0;
-        if (mouseX > this.x && mouseX < this.x + this.entryWidth - reservedRight
-                && mouseY > this.y && mouseY < rowBottom) {
+        if (enabled && (maxPriceField.isMouseOver(mouseX, mouseY) || levelField.isMouseOver(mouseX, mouseY))) {
+            return false;
+        }
+        if (mouseX >= this.x && mouseX <= this.x + this.entryWidth
+                && mouseY >= this.y && mouseY <= rowBottom) {
             if (button == 1) {
                 int maxLvl = enchantment.getMaxLevel();
                 int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
@@ -215,6 +217,10 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
             }
             enabled = !enabled;
             enchantmentOption.setEnabled(enabled);
+            if (!enabled) {
+                maxPriceField.setFocus(false);
+                levelField.setFocus(false);
+            }
             return true;
         }
         return false;

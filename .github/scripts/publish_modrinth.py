@@ -104,6 +104,7 @@ def main():
             f"/project/{project_id}",
             token,
             {
+                "title": "Trade Finder",
                 "body": readme,
                 "description": "Client-side Fabric & NeoForge mod to find Librarian Villager trades with icons, presets, auto-buy, and 16 languages.",
             },
@@ -142,7 +143,7 @@ def main():
         elif release_tag:
             changelog = f"Release {release_tag} ({loader.title()}) for Minecraft {mc_ver}.\n\nSee GitHub Release for details: https://github.com/AnarchByte0/TradeFinder/releases/tag/{release_tag}"
         else:
-            changelog = f"TradeFinder {mod_ver} ({loader.title()}) for Minecraft {mc_ver}."
+            changelog = f"Trade Finder {mod_ver} ({loader.title()}) for Minecraft {mc_ver}."
 
         deps = (
             []
@@ -153,9 +154,9 @@ def main():
             ]
         )
         display_name = (
-            f"TradeFinder {mod_ver} [NeoForge] (MC {mc_ver})"
+            f"Trade Finder {mod_ver} [NeoForge] (MC {mc_ver})"
             if is_neoforge
-            else f"TradeFinder {mod_ver} (MC {mc_ver})"
+            else f"Trade Finder {mod_ver} (MC {mc_ver})"
         )
 
         meta = {

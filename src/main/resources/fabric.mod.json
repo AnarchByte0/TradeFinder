@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "librarian-trade-finder",
 	"version": "${version}",
-	"name": "TradeFinder",
+	"name": "Trade Finder",
 	"description": "A Fabric mod that helps you find the enchantments you need from a Librarian Villager. Continuation of Librarian Trade Finder by Greenman999.",
 	"authors": [
 		"Greenman999#8421",

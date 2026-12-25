@@ -66,32 +66,32 @@ jobs:
         run: |
           ALL_TARGETS='[
             {"name":"root-26.4.1","dir":".","java":"25"},
-            {"name":"mc-26.4.1","dir":"versions/26.4.1","java":"25"},
-            {"name":"mc-26.3","dir":"versions/26.3","java":"25"},
-            {"name":"mc-26.2","dir":"versions/26.2","java":"25"},
-            {"name":"mc-26.1.2","dir":"versions/26.1.2","java":"25"},
-            {"name":"mc-1.21.11","dir":"versions/1.21.11","java":"25"},
-            {"name":"mc-1.21.8","dir":"versions/1.21.8","java":"25"},
-            {"name":"mc-1.21.4","dir":"versions/1.21.4","java":"25"},
-            {"name":"mc-1.21.1","dir":"versions/1.21.1","java":"25"},
-            {"name":"mc-1.20.6","dir":"versions/1.20.6","java":"25"},
-            {"name":"mc-1.20.4","dir":"versions/1.20.4","java":"25"},
-            {"name":"mc-1.20.1","dir":"versions/1.20.1","java":"25"},
-            {"name":"mc-1.19.4","dir":"versions/1.19.4","java":"25"},
-            {"name":"mc-1.19.2","dir":"versions/1.19.2","java":"25"},
-            {"name":"mc-1.18.2","dir":"versions/1.18.2","java":"25"},
-            {"name":"mc-1.17.1","dir":"versions/1.17.1","java":"25"},
-            {"name":"mc-1.16.5","dir":"versions/1.16.5","java":"25"},
-            {"name":"neoforge-26.4.1","dir":"neoforge/26.4.1","java":"25"},
-            {"name":"neoforge-26.3","dir":"neoforge/26.3","java":"25"},
-            {"name":"neoforge-26.2","dir":"neoforge/26.2","java":"25"},
-            {"name":"neoforge-26.1.2","dir":"neoforge/26.1.2","java":"25"},
-            {"name":"neoforge-1.21.11","dir":"neoforge/1.21.11","java":"21"},
-            {"name":"neoforge-1.21.8","dir":"neoforge/1.21.8","java":"21"},
-            {"name":"neoforge-1.21.4","dir":"neoforge/1.21.4","java":"21"},
-            {"name":"neoforge-1.21.1","dir":"neoforge/1.21.1","java":"21"},
-            {"name":"neoforge-1.20.6","dir":"neoforge/1.20.6","java":"21"},
-            {"name":"neoforge-1.20.4","dir":"neoforge/1.20.4","java":"21"}
+            {"name":"mc-26.4.1","dir":"versions/fabric/26.4.1","java":"25"},
+            {"name":"mc-26.3","dir":"versions/fabric/26.3","java":"25"},
+            {"name":"mc-26.2","dir":"versions/fabric/26.2","java":"25"},
+            {"name":"mc-26.1.2","dir":"versions/fabric/26.1.2","java":"25"},
+            {"name":"mc-1.21.11","dir":"versions/fabric/1.21.11","java":"25"},
+            {"name":"mc-1.21.8","dir":"versions/fabric/1.21.8","java":"25"},
+            {"name":"mc-1.21.4","dir":"versions/fabric/1.21.4","java":"25"},
+            {"name":"mc-1.21.1","dir":"versions/fabric/1.21.1","java":"25"},
+            {"name":"mc-1.20.6","dir":"versions/fabric/1.20.6","java":"25"},
+            {"name":"mc-1.20.4","dir":"versions/fabric/1.20.4","java":"25"},
+            {"name":"mc-1.20.1","dir":"versions/fabric/1.20.1","java":"25"},
+            {"name":"mc-1.19.4","dir":"versions/fabric/1.19.4","java":"25"},
+            {"name":"mc-1.19.2","dir":"versions/fabric/1.19.2","java":"25"},
+            {"name":"mc-1.18.2","dir":"versions/fabric/1.18.2","java":"25"},
+            {"name":"mc-1.17.1","dir":"versions/fabric/1.17.1","java":"25"},
+            {"name":"mc-1.16.5","dir":"versions/fabric/1.16.5","java":"25"},
+            {"name":"neoforge-26.4.1","dir":"versions/neoforge/26.4.1","java":"25"},
+            {"name":"neoforge-26.3","dir":"versions/neoforge/26.3","java":"25"},
+            {"name":"neoforge-26.2","dir":"versions/neoforge/26.2","java":"25"},
+            {"name":"neoforge-26.1.2","dir":"versions/neoforge/26.1.2","java":"25"},
+            {"name":"neoforge-1.21.11","dir":"versions/neoforge/1.21.11","java":"21"},
+            {"name":"neoforge-1.21.8","dir":"versions/neoforge/1.21.8","java":"21"},
+            {"name":"neoforge-1.21.4","dir":"versions/neoforge/1.21.4","java":"21"},
+            {"name":"neoforge-1.21.1","dir":"versions/neoforge/1.21.1","java":"21"},
+            {"name":"neoforge-1.20.6","dir":"versions/neoforge/1.20.6","java":"21"},
+            {"name":"neoforge-1.20.4","dir":"versions/neoforge/1.20.4","java":"21"}
           ]'
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$SELECTED" ] && [ "$SELECTED" != "all" ]; then
             FILTERED=$(echo "$ALL_TARGETS" | jq -c --arg sel "$SELECTED" '[.[] | select(.name == $sel)]')
@@ -211,7 +211,7 @@ jobs:
           fi
           (cd dist && sha256sum *.jar > SHA256SUMS.txt)
           {
-            echo "### TradeFinder Per-Version Builds ($COUNT JARs: 16 Fabric + 10 NeoForge)"
+            echo "### Trade Finder Per-Version Builds ($COUNT JARs: 16 Fabric + 10 NeoForge)"
             echo ""
             echo "| JAR | Size |"
             echo "| --- | ---: |"
@@ -244,7 +244,7 @@ jobs:
             gh release upload "$TAG" dist/*.jar dist/SHA256SUMS.txt --clobber --repo "$REPO"
           else
             echo "Creating release $TAG in $REPO..."
-            gh release create "$TAG" dist/*.jar dist/SHA256SUMS.txt --repo "$REPO" --target "$TARGET_SHA" --generate-notes --title "TradeFinder $TAG"
+            gh release create "$TAG" dist/*.jar dist/SHA256SUMS.txt --repo "$REPO" --target "$TARGET_SHA" --generate-notes --title "Trade Finder $TAG"
           fi
 
       - name: Publish to Modrinth

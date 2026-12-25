@@ -1,11 +1,11 @@
-# TradeFinder
+# Trade Finder
 
 A client-side Fabric & NeoForge mod that helps you find the exact enchanted book trades you want from Librarian Villagers — with a clean icon UI, category sorting, one-click presets, and native game translations.
 
-> **Continuation / Fork:** TradeFinder is an active continuation of [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) by **Greenman999**, licensed under [GPL-3.0](https://github.com/AnarchByte0/TradeFinder/blob/main/LICENSE).  
+> **Continuation / Fork:** Trade Finder is an active continuation of [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) by **Greenman999**, licensed under [GPL-3.0](https://github.com/AnarchByte0/TradeFinder/blob/main/LICENSE).  
 > Compared to the original, this fork adds a redesigned UI with item icons and category sorting, one-click minimum-price presets, custom preset management, improved `/tf` commands with tab completion, smart auto-detection, safety checks, expanded localization, and multi-version Fabric & NeoForge support.
 
-![TradeFinder UI](https://cdn.modrinth.com/data/VkTdhN8q/images/7369940a3a6c3f6225fa422e3ff2b4d726f2fdcd.png)
+![Trade Finder UI](https://cdn.modrinth.com/data/VkTdhN8q/images/7369940a3a6c3f6225fa422e3ff2b4d726f2fdcd.png)
 
 ---
 
@@ -29,7 +29,7 @@ A client-side Fabric & NeoForge mod that helps you find the exact enchanted book
 
 1. Place a lectern in front of an unlocked Librarian Villager (keep spare lecterns in your inventory/off-hand and an axe in your main hand).
 2. Press **`C`** (or run `/tf`) to open the config screen and pick the enchantments or a quick preset.
-3. Press **`I`** while looking at the lectern (or run `/tf auto`) to select your target — if none is selected, TradeFinder will auto-detect the nearest pair on start.
+3. Press **`I`** while looking at the lectern (or run `/tf auto`) to select your target — if none is selected, Trade Finder will auto-detect the nearest pair on start.
 4. Press **`O`** or click **Start Search** to begin, and press **`O`** / **Stop Search** / `/tf stop` anytime to stop.
 
 > **Note:** Check your server's rules before using trade automation mods on multiplayer servers.

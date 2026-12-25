@@ -64,22 +64,22 @@ public class ControlUi extends Screen {
         int hw2_lbl = rw - hw - 4;
         GuiComponent.fill(context, rx2_lbl, 44, rx2_lbl + hw2_lbl - 34, 62, 0x55222222);
         GrayButtonWidget.drawBorder(context, rx2_lbl, 44, hw2_lbl - 34, 18, 0x55FFFFFF);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_DELAY, rx2_lbl + 2, 45);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(context, ICON_DELAY, rx2_lbl + 2, 45);
         GuiComponent.drawString(context, font, Component.translatable("tradefinderui.options.delay"), rx2_lbl + 20, 49, 0xFFFFFFFF);
 
         GuiComponent.fill(context, rx, 104, rx + hw - 42, 122, 0x55222222);
         GrayButtonWidget.drawBorder(context, rx, 104, hw - 42, 18, 0x55FFFFFF);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_MAX_TRIES, rx + 2, 105);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(context, ICON_MAX_TRIES, rx + 2, 105);
         GuiComponent.drawString(context, font, Component.translatable("tradefinderui.options.max-tries"), rx + 20, 109, 0xFFFFFFFF);
 
         GuiComponent.fill(context, rx, 126, rx + rw, 141, 0xCC1E2820);
         GrayButtonWidget.drawBorder(context, rx, 126, rw, 15, 0x5555FF55);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_QUICK, rx + 2, 125);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(context, ICON_QUICK, rx + 2, 125);
         GuiComponent.drawString(context, font, Component.translatable("tradefinderui.quick-presets.title"), rx + 21, 130, 0xFFAAFFAA);
 
         GuiComponent.fill(context, rx, 205, rx + rw, 220, 0xCC22202E);
         GrayButtonWidget.drawBorder(context, rx, 205, rw, 15, 0x55AAAADD);
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(ICON_CUSTOM, rx + 2, 204);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(context, ICON_CUSTOM, rx + 2, 204);
         GuiComponent.drawString(context, font, Component.translatable("tradefinderui.custom-presets.title"), rx + 21, 222, 0xFFD0D8FF);
 
         

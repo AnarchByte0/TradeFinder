@@ -19,6 +19,7 @@ on:
           - root-26.4.1
           - mc-26.4.1
           - mc-26.3
+          - mc-26.2
           - mc-26.1.2
           - mc-1.21.11
           - mc-1.21.8
@@ -52,6 +53,7 @@ jobs:
             {"name":"root-26.4.1","dir":"."},
             {"name":"mc-26.4.1","dir":"versions/26.4.1"},
             {"name":"mc-26.3","dir":"versions/26.3"},
+            {"name":"mc-26.2","dir":"versions/26.2"},
             {"name":"mc-26.1.2","dir":"versions/26.1.2"},
             {"name":"mc-1.21.11","dir":"versions/1.21.11"},
             {"name":"mc-1.21.8","dir":"versions/1.21.8"},
@@ -168,8 +170,8 @@ jobs:
           COUNT=$(ls -1 dist/*.jar 2>/dev/null | wc -l)
           echo "Collected $COUNT runnable JARs:"
           ls -lh dist/
-          if [ "$COUNT" -ne 15 ]; then
-            echo "ERROR: Expected 15 runnable JARs, found $COUNT"
+          if [ "$COUNT" -ne 16 ]; then
+            echo "ERROR: Expected 16 runnable JARs, found $COUNT"
             exit 1
           fi
           {

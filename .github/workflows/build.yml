@@ -79,6 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         include: ${{ fromJson(needs.prepare.outputs.matrix) }}
     steps:
@@ -99,8 +100,21 @@ jobs:
         working-directory: ${{ matrix.dir }}
 
       - name: Build ${{ matrix.name }}
-        run: ./gradlew build --no-daemon -Dorg.gradle.jvmargs=-Xmx2g
         working-directory: ${{ matrix.dir }}
+        run: |
+          for attempt in 1 2 3; do
+            ARGS="--no-daemon -Dorg.gradle.jvmargs=-Xmx2g"
+            if [ "$attempt" -gt 1 ]; then
+              WAIT=$(( (attempt - 1) * 20 ))
+              echo "Build attempt $((attempt - 1)) failed; waiting ${WAIT}s before retry #${attempt}..."
+              sleep "$WAIT"
+              ARGS="$ARGS --refresh-dependencies"
+            fi
+            if ./gradlew build $ARGS; then
+              exit 0
+            fi
+          done
+          exit 1
 
       - name: Verify built JAR
         working-directory: ${{ matrix.dir }}

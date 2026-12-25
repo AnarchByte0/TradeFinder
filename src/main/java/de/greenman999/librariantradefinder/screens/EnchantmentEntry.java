@@ -205,35 +205,47 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         return lines;
     }
 
+    private static boolean isInsideBox(double mouseX, double mouseY, EditBox box) {
+        return box.isVisible()
+                && mouseX >= box.getX() && mouseX <= box.getX() + box.getWidth()
+                && mouseY >= box.getY() && mouseY <= box.getY() + box.getHeight();
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         double mouseX = click.x();
         double mouseY = click.y();
 
-        int rowBottom = this.y + this.entryHeight - 2;
-        if (enabled && (maxPriceField.isMouseOver(mouseX, mouseY) || levelField.isMouseOver(mouseX, mouseY))) {
+        int rowX = this.getX();
+        int rowY = this.getY();
+        int rowW = this.getWidth();
+        int rowH = this.getHeight();
+        int rowBottom = rowY + rowH - 2;
+        if (enabled && (isInsideBox(mouseX, mouseY, maxPriceField) || isInsideBox(mouseX, mouseY, levelField))) {
             return false;
         }
-        if (mouseX >= this.x && mouseX <= this.x + this.entryWidth
-                && mouseY >= this.y && mouseY <= rowBottom) {
-            if (click.button() == 1) {
-                int maxLvl = enchantment.getMaxLevel();
-                int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
-                enabled = true;
-                enchantmentOption.setEnabled(true);
-                enchantmentOption.setLevel(maxLvl);
-                enchantmentOption.setMaxPrice(minPrice);
-                levelField.setValue(String.valueOf(maxLvl));
-                maxPriceField.setValue(String.valueOf(minPrice));
+        if (mouseX >= rowX && mouseX <= rowX + rowW
+                && mouseY >= rowY && mouseY <= rowBottom) {
+            if (click.button() == 0 || click.button() == 1) {
+                if (!enabled) {
+                    enabled = true;
+                    enchantmentOption.setEnabled(true);
+                    if (click.button() == 1) {
+                        int maxLvl = enchantment.getMaxLevel();
+                        int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
+                        enchantmentOption.setLevel(maxLvl);
+                        enchantmentOption.setMaxPrice(minPrice);
+                        levelField.setValue(String.valueOf(maxLvl));
+                        maxPriceField.setValue(String.valueOf(minPrice));
+                    }
+                } else {
+                    enabled = false;
+                    enchantmentOption.setEnabled(false);
+                    maxPriceField.setFocused(false);
+                    levelField.setFocused(false);
+                }
                 return true;
             }
-            enabled = !enabled;
-            enchantmentOption.setEnabled(enabled);
-            if (!enabled) {
-                maxPriceField.setFocused(false);
-                levelField.setFocused(false);
-            }
-            return true;
         }
         return false;
     }

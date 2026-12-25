@@ -202,24 +202,26 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         }
         if (mouseX >= this.x && mouseX <= this.x + this.entryWidth
                 && mouseY >= this.y && mouseY <= rowBottom) {
-            if (button == 1) {
-                int maxLvl = enchantment.getMaxLevel();
-                int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
-                enabled = true;
-                enchantmentOption.setEnabled(true);
-                enchantmentOption.setLevel(maxLvl);
-                enchantmentOption.setMaxPrice(minPrice);
-                levelField.setValue(String.valueOf(maxLvl));
-                maxPriceField.setValue(String.valueOf(minPrice));
+            if (button == 0 || button == 1) {
+                if (!enabled) {
+                    enabled = true;
+                    enchantmentOption.setEnabled(true);
+                    if (button == 1) {
+                        int maxLvl = enchantment.getMaxLevel();
+                        int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
+                        enchantmentOption.setLevel(maxLvl);
+                        enchantmentOption.setMaxPrice(minPrice);
+                        levelField.setValue(String.valueOf(maxLvl));
+                        maxPriceField.setValue(String.valueOf(minPrice));
+                    }
+                } else {
+                    enabled = false;
+                    enchantmentOption.setEnabled(false);
+                    maxPriceField.setFocus(false);
+                    levelField.setFocus(false);
+                }
                 return true;
             }
-            enabled = !enabled;
-            enchantmentOption.setEnabled(enabled);
-            if (!enabled) {
-                maxPriceField.setFocus(false);
-                levelField.setFocus(false);
-            }
-            return true;
         }
         return false;
     }

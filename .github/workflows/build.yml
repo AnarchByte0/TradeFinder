@@ -33,6 +33,11 @@ on:
           - mc-1.18.2
           - mc-1.17.1
           - mc-1.16.5
+      release_tag:
+        description: 'Optional release tag (e.g. v3.0.0) to publish a GitHub Release'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -174,6 +179,7 @@ jobs:
             echo "ERROR: Expected 16 runnable JARs, found $COUNT"
             exit 1
           fi
+          (cd dist && sha256sum *.jar > SHA256SUMS.txt)
           {
             echo "### TradeFinder Per-Version Builds ($COUNT JARs)"
             echo ""
@@ -190,19 +196,23 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: tradefinder-all-versions
-          path: dist/*.jar
+          path: |
+            dist/*.jar
+            dist/SHA256SUMS.txt
           if-no-files-found: error
 
       - name: Create or update GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Updating existing release $TAG..."
-            gh release upload "$TAG" dist/*.jar --clobber
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG in $REPO..."
+            gh release upload "$TAG" dist/*.jar dist/SHA256SUMS.txt --clobber --repo "$REPO"
           else
-            echo "Creating release $TAG..."
-            gh release create "$TAG" dist/*.jar --generate-notes --title "TradeFinder $TAG"
+            echo "Creating release $TAG in $REPO..."
+            gh release create "$TAG" dist/*.jar dist/SHA256SUMS.txt --repo "$REPO" --target "$TARGET_SHA" --generate-notes --title "TradeFinder $TAG"
           fi

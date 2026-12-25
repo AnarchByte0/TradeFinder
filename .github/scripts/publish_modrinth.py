@@ -106,7 +106,7 @@ def main():
             {
                 "title": "Trade Finder",
                 "body": readme,
-                "description": "Client-side Fabric & NeoForge mod to find Librarian Villager trades with icons, presets, auto-buy, and 16 languages.",
+                "description": "Client-side Fabric & NeoForge mod to find Librarian Villager trades with icon UI, presets, Auto-Buy, Auto-DC, tick delay & 16 languages.",
             },
         )
 

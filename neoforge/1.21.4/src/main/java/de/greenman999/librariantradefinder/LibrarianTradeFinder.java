@@ -116,7 +116,7 @@ public class LibrarianTradeFinder {
     private void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() == InteractionHand.OFF_HAND || !event.getLevel().isClientSide) return;
         if (event.getTarget() instanceof Villager villager
-                && villager.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)
+                && villager.getVillagerData().getProfession() == VillagerProfession.LIBRARIAN
                 && TradeFinder.state == TradeState.SELECT_MANUAL
                 && TradeFinder.villager == null) {
             TradeFinder.villager = villager;

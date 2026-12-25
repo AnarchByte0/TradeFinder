@@ -1,32 +1,28 @@
 # versions
 
-This folder contains per-version builds/sources of TradeFinder.
+This folder contains per-version TradeFinder `3.0.0` builds and sources for all 15 supported Minecraft Fabric versions (`1.16.5`–`26.4.1`).
 
-## Available version folders
+## Supported versions (all built & verified)
 
-- `1.14.4` (placeholder, not ported yet)
-- `1.15.2` (placeholder, not ported yet)
-- `1.16.5` (placeholder, not ported yet)
-- `1.17.1` (placeholder, not ported yet)
-- `1.18.2` (placeholder, not ported yet)
-- `1.19.2` (placeholder, not ported yet)
-- `1.19.4` (placeholder, not ported yet)
-- `1.20.1` (placeholder, not ported yet)
-- `1.20.2` (placeholder, not ported yet)
-- `1.20.4` (placeholder, not ported yet)
-- `1.20.6` (placeholder, not ported yet)
-- `1.21.1` (placeholder, not ported yet)
-- `1.21.3` (placeholder, not ported yet)
-- `1.21.4` (placeholder, not ported yet)
-- `1.21.8` (placeholder, not ported yet)
-- `1.21.11` (placeholder, not ported yet)
-- `26.1.2` (previous adapted source/build setup)
-- `26.3` (**adapted source/build setup**)
-- `26.4.1` (**main adapted source/build setup**)
+| Minecraft | Java | Loader | Fabric API | Output JAR |
+| --- | --- | --- | --- | --- |
+| `26.4.1` | 25 | `>=0.20.1` | `0.170.1+26.4.1` | `tradefinder-3.0.0-26.4.1.jar` |
+| `26.3` | 25 | `>=0.20.1` | matching 26.3 | `tradefinder-3.0.0-26.3.jar` |
+| `26.1.2` | 25 | `>=0.19.2` | matching 26.1.2 | `tradefinder-3.0.0-26.1.2.jar` |
+| `1.21.11` | 21 | `>=0.18.1` | `0.139.4+1.21.11` | `tradefinder-3.0.0-1.21.11.jar` |
+| `1.21.8` | 21 | `>=0.16.14` | `0.129.0+1.21.8` | `tradefinder-3.0.0-1.21.8.jar` |
+| `1.21.4` | 21 | `>=0.16.9` | `0.111.0+1.21.4` | `tradefinder-3.0.0-1.21.4.jar` |
+| `1.21.1` | 21 | `>=0.16.9` | `0.102.1+1.21.1` | `tradefinder-3.0.0-1.21.1.jar` |
+| `1.20.6` | 21 | `>=0.16.9` | `0.100.4+1.20.6` | `tradefinder-3.0.0-1.20.6.jar` |
+| `1.20.4` | 17 | `>=0.16.9` | `0.97.0+1.20.4` | `tradefinder-3.0.0-1.20.4.jar` |
+| `1.20.1` | 17 | `>=0.16.9` | `0.92.2+1.20.1` | `tradefinder-3.0.0-1.20.1.jar` |
+| `1.19.4` | 17 | `>=0.16.9` | `0.87.2+1.19.4` | `tradefinder-3.0.0-1.19.4.jar` |
+| `1.19.2` | 17 | `>=0.16.9` | `0.77.0+1.19.2` | `tradefinder-3.0.0-1.19.2.jar` |
+| `1.18.2` | 17 | `>=0.16.9` | `0.77.0+1.18.2` | `tradefinder-3.0.0-1.18.2.jar` |
+| `1.17.1` | 17 | `>=0.16.9` | `0.46.1+1.17` | `tradefinder-3.0.0-1.17.1.jar` |
+| `1.16.5` | 8 | `>=0.16.9` | `0.42.0+1.16` | `tradefinder-3.0.0-1.16.5.jar` |
 
 ## Notes
 
-- `26.4.1/` is the current main version target in this repository (root project is adapted for Minecraft 26.4.1).
-- `26.3/` and `26.1.2/` are kept as adapted version snapshots.
-- Other folders are placeholders for future ports.
-- To port a version: copy the closest already-ported version, then update `gradle.properties`, `build.gradle`, Fabric/loader dependencies, and any version-specific code.
+- All 15 versions include the full TradeFinder `3.0.0` feature set: redesigned UI with item icons, category sorting, search & filtering, custom presets, 1-click built-in quick presets (max level + vanilla minimum emerald price), auto-detect, max tries, match mode (ANY/ALL), sound notification, and all 5 translations (`uk_ua`, `en_us`, `ru_ru`, `de_de`, `zh_cn`) plus game-native translation keys (`options.on`, `options.off`, `item.minecraft.emerald`, `item.minecraft.book`, live enchantment names).
+- Root project targets Minecraft `26.4.1`.

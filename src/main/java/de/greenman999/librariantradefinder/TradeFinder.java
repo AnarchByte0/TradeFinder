@@ -10,28 +10,27 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.*;
-import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 @SuppressWarnings("DuplicatedCode")
 public class TradeFinder {
 
-    public static TradeState state = TradeState.IDLE;
+    public static volatile TradeState state = TradeState.IDLE;
     public static Villager villager = null;
     public static BlockPos lecternPos = null;
 
@@ -56,6 +55,7 @@ public class TradeFinder {
 
     private static int placeDelay = 3;
     private static int interactDelay = 2;
+    private static int noLecternTicks = 0;
 
     private static boolean startedBreakLook = false;
     private static boolean startedPlaceLook = false;
@@ -71,28 +71,50 @@ public class TradeFinder {
         maxBookPrice = 0;
         minLevel = 0;
         tries = 0;
+        prevPos = null;
 
-        var mc0 = Minecraft.getInstance(); if (mc0.player != null) mc0.player.sendOverlayMessage(Component.literal(""));
+        placeDelay = 3;
+        interactDelay = 2;
+        noLecternTicks = 0;
+
+        startedBreakLook = false;
+        startedPlaceLook = false;
+        startedCheckLook = false;
+        finishedBreakLook = false;
+        finishedPlaceLook = false;
+        finishedCheckLook = false;
+
+        RotationTools.reset();
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null) {
+            mc.execute(() -> HudUtils.overlayMessage(Component.literal(""), false));
+        }
     }
 
     public static int searchList() {
-        if(TradeFinderConfig.INSTANCE.enchantments.values().stream().noneMatch(e -> e.enabled)) {
+        if (TradeFinderConfig.INSTANCE.enchantments.values().stream().noneMatch(e -> e.enabled)) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.search.no-enchantments"));
             return 0;
         }
-        searchAll = true;
-        state = TradeState.CHECK;
-        if(TradeFinder.villager == null || TradeFinder.lecternPos == null) {
+        if (TradeFinder.villager == null || TradeFinder.lecternPos == null) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
             stop();
             return 0;
         }
-        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.start.success-list"));
+        searchAll = true;
+        state = TradeState.CHECK;
         tries = 0;
+        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.start.success-list"));
         return 1;
     }
 
     public static int searchSingle(Enchantment enchantment, int minLevel, int maxBookPrice) {
+        if (TradeFinder.villager == null || TradeFinder.lecternPos == null) {
+            HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
+            stop();
+            return 0;
+        }
         TradeFinder.enchantment = enchantment;
         TradeFinder.minLevel = Math.min(minLevel, enchantment.getMaxLevel());
         TradeFinder.maxBookPrice = maxBookPrice;
@@ -101,34 +123,22 @@ public class TradeFinder {
         state = TradeState.CHECK;
         tries = 0;
 
-		if(TradeFinder.villager == null || TradeFinder.lecternPos == null) {
-            HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
-            stop();
-            return 0;
-        }
-        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.start.success-single"));
+        Component enchantName = Enchantment.getFullname(Holder.direct(enchantment), TradeFinder.minLevel);
+        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.start.success-single", enchantName, maxBookPrice));
         return 1;
     }
 
     public static boolean select() {
         Minecraft mc = Minecraft.getInstance();
-        HitResult hitResult = null;
-        if (Minecraft.getInstance().player != null) {
-            hitResult = Minecraft.getInstance().player.pick(3.0, 0.0F, false);
-        }
-        if (hitResult != null && (!(hitResult.getType().equals(HitResult.Type.BLOCK)) || hitResult.getType().equals(HitResult.Type.ENTITY))) {
+        if (mc.player == null || mc.level == null) return false;
+        HitResult hitResult = mc.player.pick(3.0, 0.0F, false);
+        if (hitResult == null || hitResult.getType() != HitResult.Type.BLOCK) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.select.not-looking-at-lectern"));
             return false;
         }
-        BlockPos blockPos = null;
-        if (hitResult != null) {
-            blockPos = ((BlockHitResult) hitResult).getBlockPos();
-        }
-        Block block = null;
-        if (Minecraft.getInstance().level != null) {
-            block = Minecraft.getInstance().level.getBlockState(blockPos).getBlock();
-        }
-        if(!(block instanceof LecternBlock)) {
+        BlockPos blockPos = ((BlockHitResult) hitResult).getBlockPos();
+        Block block = mc.level.getBlockState(blockPos).getBlock();
+        if (!(block instanceof LecternBlock)) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.select.not-looking-at-lectern"));
             return false;
         }
@@ -136,17 +146,16 @@ public class TradeFinder {
         double closestDistance = Double.POSITIVE_INFINITY;
         Entity closestEntity = null;
 
-        assert Minecraft.getInstance().level != null;
-        for(Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
+        for (Entity entity : mc.level.entitiesForRendering()) {
             Vec3 entityPos = entity.position();
-            if (blockPos != null && entity instanceof Villager && ((Villager) entity).getVillagerData().profession().is(VillagerProfession.LIBRARIAN) && entityPos.distanceTo(Vec3.atCenterOf(blockPos)) < closestDistance) {
+            if (entity instanceof Villager && ((Villager) entity).getVillagerData().profession().is(VillagerProfession.LIBRARIAN) && entityPos.distanceTo(Vec3.atCenterOf(blockPos)) < closestDistance) {
                 closestDistance = entityPos.distanceTo(Vec3.atCenterOf(blockPos));
                 closestEntity = entity;
             }
         }
 
         Villager foundVillager = (Villager) closestEntity;
-        if(foundVillager == null) {
+        if (foundVillager == null) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.select.no-librarian-found"));
             return false;
         }
@@ -199,6 +208,7 @@ public class TradeFinder {
         HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.select.success"));
         return true;
     }
+
     public static void selectManual() {
         villager = null;
         lecternPos = null;
@@ -208,43 +218,44 @@ public class TradeFinder {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
 
-        if(state == TradeState.IDLE) return;
+        if (state == TradeState.IDLE) return;
         LocalPlayer player = mc.player;
-        if(player == null) return;
+        if (player == null) return;
 
-        if((TradeFinder.villager == null || TradeFinder.lecternPos == null) && state != TradeState.SELECT_MANUAL) {
+        if ((TradeFinder.villager == null || TradeFinder.lecternPos == null || TradeFinder.villager.isRemoved()) && state != TradeState.SELECT_MANUAL) {
             HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
+            stop();
             return;
         }
-        
+
         switch (state) {
-            case CHECK -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.check", tries), false);
+            case CHECK, WAITING_FOR_PACKET -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.check", tries), false);
             case BREAK -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.break", tries), false);
             case PLACE -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.place", tries), false);
             case SELECT_MANUAL -> HudUtils.overlayMessage(HudUtils.textTranslatable(ChatFormatting.GRAY, "librarian-trade-finder.actionbar.status.select-manual"), false);
         }
 
-        if((state == TradeState.CHECK || state == TradeState.WAITING_FOR_PACKET) && villager.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)) {
+        if ((state == TradeState.CHECK || state == TradeState.WAITING_FOR_PACKET) && villager.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)) {
             Vec3 villagerPosition = new Vec3(villager.getX(), villager.getY() + (double) villager.getEyeHeight(Pose.STANDING), villager.getZ());
 
-            if(LibrarianTradeFinder.getConfig().legitMode && LibrarianTradeFinder.getConfig().slowMode) {
-                if(RotationTools.isRotated && !finishedCheckLook) {
+            if (LibrarianTradeFinder.getConfig().legitMode && LibrarianTradeFinder.getConfig().slowMode) {
+                if (RotationTools.isRotated && !finishedCheckLook) {
                     finishedCheckLook = true;
                     startedCheckLook = false;
                     RotationTools.isRotated = false;
-                }else if(!startedCheckLook && !finishedCheckLook) {
+                } else if (!startedCheckLook && !finishedCheckLook) {
                     RotationTools.smoothLookAt(villagerPosition, 3);
                     startedCheckLook = true;
                     return;
-                }else if(!finishedCheckLook) {
+                } else if (!finishedCheckLook) {
                     return;
                 }
             } else if (LibrarianTradeFinder.getConfig().legitMode) {
                 player.lookAt(EntityAnchorArgument.Anchor.EYES, villagerPosition);
             }
 
-            if(LibrarianTradeFinder.getConfig().slowMode) {
-                if(interactDelay > 0) {
+            if (LibrarianTradeFinder.getConfig().slowMode) {
+                if (interactDelay > 0) {
                     interactDelay--;
                     return;
                 }
@@ -266,26 +277,26 @@ public class TradeFinder {
                         false
                 ));
             }
-            if(result == InteractionResult.SUCCESS) {
+            if (result == InteractionResult.SUCCESS) {
                 finishedBreakLook = false;
                 state = TradeState.WAITING_FOR_PACKET;
-            }else {
-                HudUtils.chatMessage(HudUtils.textTranslatable("librarian-trade-finder.check.interact.failed", ChatFormatting.RED));
+            } else {
+                HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "librarian-trade-finder.check.interact.failed"));
                 stop();
             }
 
-        } else if(state == TradeState.BREAK) {
+        } else if (state == TradeState.BREAK) {
             BlockPos toPlace = lecternPos.below();
-            if(LibrarianTradeFinder.getConfig().legitMode && LibrarianTradeFinder.getConfig().slowMode) {
-                if(RotationTools.isRotated && !finishedBreakLook) {
+            if (LibrarianTradeFinder.getConfig().legitMode && LibrarianTradeFinder.getConfig().slowMode) {
+                if (RotationTools.isRotated && !finishedBreakLook) {
                     finishedBreakLook = true;
                     startedBreakLook = false;
                     RotationTools.isRotated = false;
-                }else if(!startedBreakLook && !finishedBreakLook) {
+                } else if (!startedBreakLook && !finishedBreakLook) {
                     RotationTools.smoothLookAt(new Vec3(toPlace.getX() + 0.5, toPlace.getY() + 1.0, toPlace.getZ() + 0.5), 3);
                     startedBreakLook = true;
                     return;
-                }else if(!finishedBreakLook) {
+                } else if (!finishedBreakLook) {
                     return;
                 }
             } else if (LibrarianTradeFinder.getConfig().legitMode) {
@@ -293,45 +304,44 @@ public class TradeFinder {
             }
             Inventory inventory = player.getInventory();
             ItemStack mainHand = inventory.getSelectedItem();
-            if(mainHand.is(ItemTags.AXES)) {
+            if (mainHand.is(ItemTags.AXES)) {
                 int remainingDurability = mainHand.getMaxDamage() - mainHand.getDamageValue();
-                if(remainingDurability <= 5 && LibrarianTradeFinder.getConfig().preventAxeBreaking) {
+                if (remainingDurability <= 5 && LibrarianTradeFinder.getConfig().preventAxeBreaking) {
                     stop();
-                    HudUtils.chatMessage(HudUtils.textTranslatable("librarian-trade-finder.break.axe.breaking", ChatFormatting.RED));
+                    HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "librarian-trade-finder.break.axe.breaking"));
                     return;
                 }
             }
             if (mc.level != null && mc.level.getBlockState(lecternPos).getBlock() instanceof LecternBlock && mc.gameMode != null) {
                 player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 mc.gameMode.continueDestroyBlock(lecternPos, Direction.UP);
-                player.connection
-                        .send(ServerboundPunchPacket.INSTANCE);
-            }else {
+                player.connection.send(ServerboundPunchPacket.INSTANCE);
+            } else {
                 finishedPlaceLook = false;
                 state = TradeState.PLACE;
-                if(LibrarianTradeFinder.getConfig().tpToVillager && mc.getConnection() != null) {
+                if (LibrarianTradeFinder.getConfig().tpToVillager && mc.getConnection() != null) {
                     prevPos = mc.player.position();
                     mc.getConnection().send(new ServerboundMovePlayerPacket.Pos(villager.getX(), villager.getY(), villager.getZ(), true, false));
                 }
             }
 
         } else if (state == TradeState.PLACE) {
-            if(LibrarianTradeFinder.getConfig().tpToVillager && mc.getConnection() != null) {
+            if (LibrarianTradeFinder.getConfig().tpToVillager && mc.getConnection() != null && prevPos != null) {
                 mc.getConnection().send(new ServerboundMovePlayerPacket.Pos(prevPos.x, prevPos.y, prevPos.z, true, false));
+                prevPos = null;
             }
 
             BlockPos toPlace = lecternPos.below();
-            if(LibrarianTradeFinder.getConfig().legitMode && LibrarianTradeFinder.getConfig().slowMode) {
-                //mc.player.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, new Vec3d(toPlace.getX() + 0.5, toPlace.getY() + 1.0, toPlace.getZ() + 0.5));
-                if(RotationTools.isRotated && !finishedPlaceLook) {
+            if (LibrarianTradeFinder.getConfig().legitMode && LibrarianTradeFinder.getConfig().slowMode) {
+                if (RotationTools.isRotated && !finishedPlaceLook) {
                     finishedPlaceLook = true;
                     startedPlaceLook = false;
                     RotationTools.isRotated = false;
-                }else if(!startedPlaceLook && !finishedPlaceLook) {
+                } else if (!startedPlaceLook && !finishedPlaceLook) {
                     RotationTools.smoothLookAt(new Vec3(toPlace.getX() + 0.5, toPlace.getY() + 1.0, toPlace.getZ() + 0.5), 3);
                     startedPlaceLook = true;
                     return;
-                }else if(!finishedPlaceLook) {
+                } else if (!finishedPlaceLook) {
                     return;
                 }
 
@@ -339,16 +349,16 @@ public class TradeFinder {
                 player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(toPlace.getX() + 0.5, toPlace.getY() + 1.0, toPlace.getZ() + 0.5));
             }
 
-            if(LibrarianTradeFinder.getConfig().slowMode) {
-                if(placeDelay > 0) {
+            if (LibrarianTradeFinder.getConfig().slowMode) {
+                if (placeDelay > 0) {
                     placeDelay--;
                     return;
                 }
                 placeDelay = 3;
             }
 
-
-            if(!mc.player.getOffhandItem().getItem().equals(Items.LECTERN) && mc.gameMode != null) {
+            if (!mc.player.getOffhandItem().getItem().equals(Items.LECTERN) && mc.gameMode != null) {
+                boolean swapped = false;
                 if (mc.player.inventoryMenu == mc.player.containerMenu) {
                     for (int i = 9; i < 45; i++) {
                         if (mc.player.getInventory().getItem(i >= 36 ? i - 36 : i).getItem() == Items.LECTERN) {
@@ -392,6 +402,7 @@ public class TradeFinder {
                                 ));
                             }
 
+                            swapped = true;
                             break;
                         }
                     }
@@ -404,34 +415,38 @@ public class TradeFinder {
                             }
 
                             mc.player.connection.send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
+                            swapped = true;
                             break;
                         }
                     }
                 }
-            }
-
-            if (mc.player.getOffhandItem().getItem() != Items.LECTERN) {
-                HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.start.not-selected"));
-                stop();
+                if (swapped) {
+                    noLecternTicks = 0;
+                    return;
+                }
+                noLecternTicks++;
+                if (noLecternTicks > 40) {
+                    HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "librarian-trade-finder.place.no-lectern"));
+                    stop();
+                }
                 return;
             }
+
+            noLecternTicks = 0;
             BlockHitResult hit = new BlockHitResult(new Vec3(lecternPos.getX(), lecternPos.getY(),
                     lecternPos.getZ()), Direction.UP, lecternPos.below(), false);
             if (mc.gameMode != null) {
                 mc.gameMode.useItemOn(mc.player, InteractionHand.OFF_HAND, hit);
                 player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
-                player.connection
-                        .send(ServerboundPunchPacket.INSTANCE);
+                player.connection.send(ServerboundPunchPacket.INSTANCE);
             }
 
             finishedCheckLook = false;
             state = TradeState.CHECK;
-        }
-        else if (state == TradeState.SELECT_MANUAL) {
+        } else if (state == TradeState.SELECT_MANUAL) {
             if (villager != null && lecternPos != null) {
                 state = TradeState.IDLE;
             }
         }
     }
 }
-

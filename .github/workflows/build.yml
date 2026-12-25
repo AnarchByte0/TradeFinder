@@ -3,23 +3,84 @@ name: build
 on:
   pull_request:
   push:
+    branches:
+      - main
+    tags:
+      - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Build target (all or a specific version)'
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - root-26.4.1
+          - mc-26.4.1
+          - mc-26.3
+          - mc-26.1.2
+          - mc-1.21.11
+          - mc-1.21.8
+          - mc-1.21.4
+          - mc-1.21.1
+          - mc-1.20.6
+          - mc-1.20.4
+          - mc-1.20.1
+          - mc-1.19.4
+          - mc-1.19.2
+          - mc-1.18.2
+          - mc-1.17.1
+          - mc-1.16.5
+
+permissions:
+  contents: read
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Compute build matrix
+        id: set-matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SELECTED: ${{ inputs.version }}
+        run: |
+          ALL_TARGETS='[
+            {"name":"root-26.4.1","dir":"."},
+            {"name":"mc-26.4.1","dir":"versions/26.4.1"},
+            {"name":"mc-26.3","dir":"versions/26.3"},
+            {"name":"mc-26.1.2","dir":"versions/26.1.2"},
+            {"name":"mc-1.21.11","dir":"versions/1.21.11"},
+            {"name":"mc-1.21.8","dir":"versions/1.21.8"},
+            {"name":"mc-1.21.4","dir":"versions/1.21.4"},
+            {"name":"mc-1.21.1","dir":"versions/1.21.1"},
+            {"name":"mc-1.20.6","dir":"versions/1.20.6"},
+            {"name":"mc-1.20.4","dir":"versions/1.20.4"},
+            {"name":"mc-1.20.1","dir":"versions/1.20.1"},
+            {"name":"mc-1.19.4","dir":"versions/1.19.4"},
+            {"name":"mc-1.19.2","dir":"versions/1.19.2"},
+            {"name":"mc-1.18.2","dir":"versions/1.18.2"},
+            {"name":"mc-1.17.1","dir":"versions/1.17.1"},
+            {"name":"mc-1.16.5","dir":"versions/1.16.5"}
+          ]'
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$SELECTED" ] && [ "$SELECTED" != "all" ]; then
+            FILTERED=$(echo "$ALL_TARGETS" | jq -c --arg sel "$SELECTED" '[.[] | select(.name == $sel)]')
+          else
+            FILTERED=$(echo "$ALL_TARGETS" | jq -c '.')
+          fi
+          echo "matrix=$FILTERED" >> "$GITHUB_OUTPUT"
+          echo "Selected targets: $FILTERED"
+
   build:
+    needs: prepare
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: root-26.4.1
-            dir: .
-          - name: mc-26.1.2
-            dir: versions/26.1.2
-          - name: mc-26.3
-            dir: versions/26.3
-          - name: mc-26.4.1
-            dir: versions/26.4.1
+        include: ${{ fromJson(needs.prepare.outputs.matrix) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -33,16 +94,99 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
+      - name: Normalize and make Gradle wrapper executable
+        run: sed -i 's/\r$//' ./gradlew && chmod +x ./gradlew
         working-directory: ${{ matrix.dir }}
 
       - name: Build ${{ matrix.name }}
-        run: ./gradlew build
+        run: ./gradlew build --no-daemon -Dorg.gradle.jvmargs=-Xmx2g
         working-directory: ${{ matrix.dir }}
+
+      - name: Verify built JAR
+        working-directory: ${{ matrix.dir }}
+        run: |
+          shopt -s nullglob
+          JARS=()
+          for f in build/libs/tradefinder-*.jar; do
+            case "$f" in
+              *-sources.jar) continue ;;
+              *) JARS+=("$f") ;;
+            esac
+          done
+          if [ "${#JARS[@]}" -eq 0 ]; then
+            echo "ERROR: No runnable tradefinder-*.jar found in ${{ matrix.dir }}/build/libs"
+            ls -la build/libs || true
+            exit 1
+          fi
+          ls -lh build/libs/*.jar
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.name }}
           path: ${{ matrix.dir }}/build/libs/*.jar
+          if-no-files-found: error
+
+  bundle-and-release:
+    needs: build
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all version artifacts
+        uses: actions/download-artifact@v6
+        with:
+          pattern: mc-*
+          merge-multiple: true
+          path: dist-raw
+
+      - name: Collect runnable JARs and generate summary
+        run: |
+          mkdir -p dist
+          shopt -s nullglob
+          for f in dist-raw/*.jar; do
+            case "$f" in
+              *-sources.jar) continue ;;
+              *) cp "$f" dist/ ;;
+            esac
+          done
+          COUNT=$(ls -1 dist/*.jar 2>/dev/null | wc -l)
+          echo "Collected $COUNT runnable JARs:"
+          ls -lh dist/
+          if [ "$COUNT" -ne 15 ]; then
+            echo "ERROR: Expected 15 runnable JARs, found $COUNT"
+            exit 1
+          fi
+          {
+            echo "### TradeFinder Per-Version Builds ($COUNT JARs)"
+            echo ""
+            echo "| JAR | Size |"
+            echo "| --- | ---: |"
+            for f in dist/*.jar; do
+              NAME=$(basename "$f")
+              SIZE=$(du -h "$f" | cut -f1)
+              echo "| \`$NAME\` | $SIZE |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload combined bundle artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: tradefinder-all-versions
+          path: dist/*.jar
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG..."
+            gh release upload "$TAG" dist/*.jar --clobber
+          else
+            echo "Creating release $TAG..."
+            gh release create "$TAG" dist/*.jar --generate-notes --title "TradeFinder $TAG"
+          fi

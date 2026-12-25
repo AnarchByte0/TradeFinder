@@ -16,9 +16,16 @@ public class RotationTools {
     private static float elapsedTime = 0;
     private static long prevTimeMillis = 0;
 
+    public static void reset() {
+        isRotated = false;
+        speed = 0;
+        elapsedTime = 0;
+        prevTimeMillis = 0;
+    }
+
     public static void smoothLookAt(Vec3 target, float speed) {
         Minecraft mc = Minecraft.getInstance();
-        if(mc.player == null) return;
+        if (mc.player == null) return;
         Vec3 vec3d = EntityAnchorArgument.Anchor.EYES.apply(mc.player);
         double d = target.x - vec3d.x;
         double e = target.y - vec3d.y;
@@ -28,7 +35,11 @@ public class RotationTools {
         destYaw = Mth.wrapDegrees((float)(Mth.atan2(f, d) * 57.2957763671875) - 90.0F);
         startPitch = mc.player.getXRot();
         startYaw = mc.player.getYRot();
-        if(destPitch == startPitch && destYaw == startYaw) return;
+        if (destPitch == startPitch && destYaw == startYaw) {
+            isRotated = true;
+            RotationTools.speed = 0;
+            return;
+        }
         RotationTools.speed = speed / 10f;
         elapsedTime = 0;
         prevTimeMillis = System.currentTimeMillis();
@@ -37,19 +48,22 @@ public class RotationTools {
 
     public static void render() {
         Minecraft mc = Minecraft.getInstance();
-        if(mc.player == null || isRotated || speed == 0) return;
-        float delta = (System.currentTimeMillis() - (prevTimeMillis == 0 ? System.currentTimeMillis() : prevTimeMillis )) / 1000f;
-        prevTimeMillis = System.currentTimeMillis();
+        if (mc.player == null || isRotated || speed == 0) return;
+        long now = System.currentTimeMillis();
+        float delta = (now - (prevTimeMillis == 0 ? now : prevTimeMillis)) / 1000f;
+        prevTimeMillis = now;
         elapsedTime += delta;
         float percentageComplete = elapsedTime / speed;
-        if(percentageComplete >= 1) {
+        if (percentageComplete >= 1) {
+            mc.player.setXRot(destPitch);
+            mc.player.setYRot(destYaw);
             isRotated = true;
             speed = 0;
             return;
         }
 
         float pitch = Mth.lerp(percentageComplete, startPitch, destPitch);
-        float yaw = Mth.lerp(percentageComplete, startYaw, destYaw);
+        float yaw = Mth.rotLerp(percentageComplete, startYaw, destYaw);
 
         mc.player.setXRot(pitch);
         mc.player.setYRot(yaw);

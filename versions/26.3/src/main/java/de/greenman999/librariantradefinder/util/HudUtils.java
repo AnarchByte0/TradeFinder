@@ -7,15 +7,17 @@ import net.minecraft.network.chat.Component;
 public class HudUtils {
     // Chat messages
     public static void chatMessage(Component text){
-        if (Minecraft.getInstance() == null) return;
-        Minecraft.getInstance().player.sendSystemMessage(text);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.player == null) return;
+        mc.player.sendSystemMessage(text);
     }
 
 
-    // Overlay messaages
+    // Overlay messages
     public static void overlayMessage(Component text, boolean tinted){
-        if (Minecraft.getInstance() == null || Minecraft.getInstance().player == null) return;
-        Minecraft.getInstance().player.sendOverlayMessage(text);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.player == null) return;
+        mc.player.sendOverlayMessage(text);
     }
 
     // Text
@@ -32,4 +34,3 @@ public class HudUtils {
     }
 
 }
-

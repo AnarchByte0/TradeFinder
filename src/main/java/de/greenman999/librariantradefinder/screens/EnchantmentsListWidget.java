@@ -2,6 +2,10 @@ package de.greenman999.librariantradefinder.screens;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.greenman999.librariantradefinder.LibrarianTradeFinder;
+import de.greenman999.librariantradefinder.config.TradeFinderConfig;
+import de.greenman999.librariantradefinder.util.EnchantmentMeta;
+import de.greenman999.librariantradefinder.util.HudUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSelectionList;
@@ -10,15 +14,20 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.Locale;
 
 public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEntry> {
 
+    private static final ItemStack HEADER_ICON = new ItemStack(Items.ENCHANTED_BOOK);
+
     public GrayButtonWidget resetButton;
+    public GrayButtonWidget minMaxButton;
     public EditBox searchField;
     public GrayButtonWidget filterButton;
     public int top;
@@ -31,41 +40,72 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
 
         rebuildEntries();
 
-        this.searchField = new EditBox(Minecraft.getInstance().font, 6, 6, width - 60, 14, Component.translatable("tradefinderui.search"));
+        this.searchField = new EditBox(Minecraft.getInstance().font, 5, 24, Math.max(40, width), 16, Component.translatable("tradefinderui.search"));
         this.searchField.setMaxLength(64);
         this.searchField.setHint(Component.translatable("tradefinderui.search").withStyle(s -> s.withColor(0x888888)));
-        this.searchField.setResponder(s -> { this.query = s.toLowerCase(Locale.ROOT).trim(); rebuildEntries(); });
+        this.searchField.setResponder(s -> {
+            this.query = s.toLowerCase(Locale.ROOT).trim();
+            rebuildEntries();
+        });
+
+        int rightEdge = width + 5;
+        int resetW = 50;
+        int minMaxW = 48;
+        int filterW = 66;
+
+        this.resetButton = GrayButtonWidget.builder(Component.translatable("tradefinderui.reset"), (buttonWidget) -> {
+                    for (TradeFinderConfig.EnchantmentOption opt : LibrarianTradeFinder.getConfig().enchantments.values()) {
+                        opt.setMaxPrice(64);
+                        opt.setLevel(opt.enchantment.getMaxLevel());
+                        opt.setEnabled(false);
+                    }
+                    rebuildEntries();
+                })
+                .color(0x55402020)
+                .borderColor(0x55FF6666)
+                .icon(new ItemStack(Items.BARRIER))
+                .bounds(rightEdge - resetW, 4, resetW, 17)
+                .tooltip(Tooltip.create(Component.translatable("tradefinderui.reset.tooltip")))
+                .build();
+
+        this.minMaxButton = GrayButtonWidget.builder(Component.translatable("tradefinderui.minmax"), (buttonWidget) -> {
+                    int updated = LibrarianTradeFinder.getConfig().applyMinPriceMaxLevelToSelected();
+                    if (updated > 0) {
+                        rebuildEntries();
+                        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.GREEN, "commands.tradefinder.minmax.applied", updated));
+                    } else {
+                        HudUtils.chatMessage(HudUtils.textTranslatable(ChatFormatting.RED, "commands.tradefinder.search.no-enchantments"));
+                    }
+                })
+                .color(0x55183820)
+                .borderColor(0x5555FF55)
+                .icon(new ItemStack(Items.EMERALD))
+                .bounds(rightEdge - resetW - 2 - minMaxW, 4, minMaxW, 17)
+                .tooltip(Tooltip.create(Component.translatable("tradefinderui.minmax.tooltip")))
+                .build();
 
         this.filterButton = GrayButtonWidget.builder(filterLabel(), (buttonWidget) -> {
                     cycleFilter();
                     buttonWidget.setMessage(filterLabel());
+                    if (buttonWidget instanceof GrayButtonWidget gb) {
+                        gb.setIcon(filterIcon());
+                    }
                     rebuildEntries();
                 })
-                .color(0x5FC7C0C0)
-                .bounds(this.width - 100, 5, 52, 15)
-                .tooltip(Tooltip.create(Component.literal("Filter by item/category")))
+                .color(0x55222238)
+                .borderColor(0x55AAAAAA)
+                .icon(filterIcon())
+                .bounds(rightEdge - resetW - 2 - minMaxW - 2 - filterW, 4, filterW, 17)
+                .tooltip(Tooltip.create(Component.translatable("tradefinderui.filter.tooltip")))
                 .build();
-
-        this.resetButton = GrayButtonWidget.builder(Component.translatable("tradefinderui.reset"), (buttonWidget) -> {
-            for(EnchantmentEntry enchantmentEntry : this.children()) {
-                        enchantmentEntry.maxPriceField.setValue("64");
-                        enchantmentEntry.levelField.setValue(String.valueOf(enchantmentEntry.enchantment.getMaxLevel()));
-                        enchantmentEntry.enabled = false;
-                    }
-            rebuildEntries();
-                })
-                .color(0x5FC7C0C0)
-                .bounds(this.width - 45, 5, 50, 15)
-                .tooltip(Tooltip.create(Component.translatable("tradefinderui.reset.tooltip")))
-                .build();
-
     }
 
     private Component filterLabel() {
         String key = switch (filter) {
+            case "selected" -> "tradefinderui.filter.selected";
+            case "tool" -> "tradefinderui.filter.tool";
             case "weapon" -> "tradefinderui.filter.weapon";
             case "armor" -> "tradefinderui.filter.armor";
-            case "tool" -> "tradefinderui.filter.tool";
             case "bow" -> "tradefinderui.filter.bow";
             case "trident" -> "tradefinderui.filter.trident";
             case "curse" -> "tradefinderui.filter.curse";
@@ -75,12 +115,27 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
         return Component.translatable(key);
     }
 
+    private ItemStack filterIcon() {
+        return switch (filter) {
+            case "selected" -> new ItemStack(Items.SLIME_BALL);
+            case "tool" -> EnchantmentMeta.Category.TOOL.getIcon();
+            case "weapon" -> EnchantmentMeta.Category.WEAPON.getIcon();
+            case "armor" -> EnchantmentMeta.Category.ARMOR.getIcon();
+            case "bow" -> EnchantmentMeta.Category.BOW.getIcon();
+            case "trident" -> EnchantmentMeta.Category.TRIDENT.getIcon();
+            case "curse" -> EnchantmentMeta.Category.CURSE.getIcon();
+            case "treasure" -> new ItemStack(Items.EMERALD);
+            default -> new ItemStack(Items.BOOK);
+        };
+    }
+
     private void cycleFilter() {
         filter = switch (filter) {
-            case "all" -> "weapon";
+            case "all" -> "selected";
+            case "selected" -> "tool";
+            case "tool" -> "weapon";
             case "weapon" -> "armor";
-            case "armor" -> "tool";
-            case "tool" -> "bow";
+            case "armor" -> "bow";
             case "bow" -> "trident";
             case "trident" -> "curse";
             case "curse" -> "treasure";
@@ -89,21 +144,12 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     }
 
     public void reloadFromConfig() {
-        for (EnchantmentEntry e : this.children()) {
-            var opt = LibrarianTradeFinder.getConfig().enchantments.get(e.enchantment);
-            if (opt != null) {
-                e.enabled = opt.isEnabled();
-                e.maxPriceField.setValue(String.valueOf(opt.getMaxPrice()));
-                e.levelField.setValue(String.valueOf(opt.getLevel()));
-            }
-        }
         rebuildEntries();
     }
 
     public void rebuildEntries() {
-        // preserve state from existing entries
         this.clearEntries();
-        for(Enchantment enchantment : LibrarianTradeFinder.getConfig().enchantments.keySet()) {
+        for (Enchantment enchantment : LibrarianTradeFinder.getConfig().enchantments.keySet()) {
             if (!matchesFilter(enchantment)) continue;
             if (!matchesQuery(enchantment)) continue;
             this.addEntry(new EnchantmentEntry(enchantment));
@@ -112,46 +158,51 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
 
     private boolean matchesQuery(Enchantment enchantment) {
         if (query.isEmpty()) return true;
-        String name = Enchantment.getFullname(net.minecraft.core.Holder.direct(enchantment), enchantment.getMaxLevel()).getString().toLowerCase(Locale.ROOT);
-        String id = "";
-        try { id = LibrarianTradeFinder.getConfig().enchantments.get(enchantment).enchantment.toString().toLowerCase(Locale.ROOT); } catch (Exception ignored) {}
-        // also try registry key
-        try {
-            var reg = Minecraft.getInstance().level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            id = reg.wrapAsHolder(enchantment).unwrapKey().map(k -> k.identifier().toString().toLowerCase(Locale.ROOT)).orElse(id);
-        } catch (Exception ignored) {}
-        return name.contains(query) || id.contains(query);
+        String name = Enchantment.getFullname(Holder.direct(enchantment), enchantment.getMaxLevel()).getString().toLowerCase(Locale.ROOT);
+        String id = EnchantmentMeta.getPathId(enchantment);
+        String cat = EnchantmentMeta.getCategory(enchantment).getDisplayName().getString().toLowerCase(Locale.ROOT);
+        return name.contains(query) || id.contains(query) || cat.contains(query);
     }
 
     private boolean matchesFilter(Enchantment enchantment) {
         if ("all".equals(filter)) return true;
-        String id = "";
-        try {
-            var reg = Minecraft.getInstance().level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            id = reg.wrapAsHolder(enchantment).unwrapKey().map(k -> k.identifier().getPath().toLowerCase(Locale.ROOT)).orElse("");
-        } catch (Exception ignored) {}
+        if ("selected".equals(filter)) {
+            var opt = LibrarianTradeFinder.getConfig().enchantments.get(enchantment);
+            return opt != null && opt.isEnabled();
+        }
+        if ("treasure".equals(filter)) {
+            return EnchantmentMeta.isDoublePriceTreasure(enchantment);
+        }
+        EnchantmentMeta.Category cat = EnchantmentMeta.getCategory(enchantment);
         return switch (filter) {
-            case "weapon" -> containsAny(id, "sharpness","smite","bane_of_arthropods","knockback","fire_aspect","looting","sweeping","breach","density","wind_burst");
-            case "armor" -> containsAny(id, "protection","fire_protection","blast_protection","projectile_protection","feather_falling","thorns","respiration","aqua_affinity","depth_strider","frost_walker","soul_speed","swift_sneak");
-            case "tool" -> containsAny(id, "efficiency","silk_touch","fortune","unbreaking","mending");
-            case "bow" -> containsAny(id, "power","punch","flame","infinity","multishot","piercing","quick_charge");
-            case "trident" -> containsAny(id, "loyalty","riptide","channeling","impaling","lure","luck_of_the_sea");
-            case "curse" -> containsAny(id, "binding_curse","vanishing_curse");
-            case "treasure" -> containsAny(id, "mending","frost_walker","soul_speed","swift_sneak","wind_burst");
+            case "tool" -> cat == EnchantmentMeta.Category.TOOL;
+            case "weapon" -> cat == EnchantmentMeta.Category.WEAPON;
+            case "armor" -> cat == EnchantmentMeta.Category.ARMOR;
+            case "bow" -> cat == EnchantmentMeta.Category.BOW;
+            case "trident" -> cat == EnchantmentMeta.Category.TRIDENT;
+            case "curse" -> cat == EnchantmentMeta.Category.CURSE;
             default -> true;
         };
     }
 
-    private static boolean containsAny(String id, String... parts) {
-        for (String p : parts) if (id.equals(p)) return true;
-        return false;
+    private int countSelected() {
+        int c = 0;
+        for (var opt : LibrarianTradeFinder.getConfig().enchantments.values()) {
+            if (opt.isEnabled()) c++;
+        }
+        return c;
     }
 
     @Override
     protected void extractListBackground(GuiGraphicsExtractor context) {
         this.setSelected(null);
-        context.fill(5, 5, this.width + 5, 20, 0xAFC7C0C0);
-        context.text(Minecraft.getInstance().font, Component.translatable("tradefinderui.enchantments.title"), 9, 24, 0xFFFFFFFF);
+        context.fill(5, 4, this.width + 5, 21, 0xCC1E1E28);
+        context.outline(5, 4, this.width, 17, 0x55FFFFFF);
+        context.item(HEADER_ICON, 7, 4);
+        int selected = countSelected();
+        Component title = Component.translatable("tradefinderui.enchantments.title");
+        String suffix = selected > 0 ? " (" + selected + ")" : "";
+        context.text(Minecraft.getInstance().font, title.getString() + suffix, 26, 9, selected > 0 ? 0xFF88FF88 : 0xFFFFFFFF);
     }
 
     @Override
@@ -160,12 +211,11 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput builder) {
-
     }
 
     @Override
     public int getRowWidth() {
-        return this.width - 12;
+        return this.width - 10;
     }
 
     @Override
@@ -175,28 +225,17 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
 
     @Override
     protected int scrollBarX() {
-        return this.width;
+        return this.width + 1;
     }
 
     @Override
     public int getRowTop(int index) {
-        return this.getY() - (int)this.scrollAmount() + index * this.defaultEntryHeight;
+        return this.getY() - (int) this.scrollAmount() + index * this.defaultEntryHeight;
     }
 
     @Override
     public int getRowLeft() {
         return this.getX() + this.width / 2 - this.getRowWidth() / 2 - 1;
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (this.searchField != null && this.searchField.mouseClicked(click, doubled)) {
-            this.searchField.setFocused(true);
-            return true;
-        }
-        if (this.filterButton != null) this.filterButton.mouseClicked(click, doubled);
-        resetButton.mouseClicked(click, doubled);
-        return super.mouseClicked(click, doubled);
     }
 
     @Override
@@ -209,10 +248,12 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
             return this.searchField.keyPressed(input);
         }
         int keyCode = input.input();
-        if(!(keyCode == InputConstants.KEY_BACKSPACE || (keyCode >= InputConstants.KEY_0 && keyCode <= InputConstants.KEY_9) || keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT)) return false;
-        for(EnchantmentEntry enchantmentEntry : children()) {
-            if(enchantmentEntry.maxPriceField.isFocused()) return enchantmentEntry.maxPriceField.keyPressed(input);
-            if(enchantmentEntry.levelField.isFocused()) return enchantmentEntry.levelField.keyPressed(input);
+        if (!(keyCode == InputConstants.KEY_BACKSPACE || keyCode == InputConstants.KEY_DELETE || (keyCode >= InputConstants.KEY_0 && keyCode <= InputConstants.KEY_9) || keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT)) {
+            return false;
+        }
+        for (EnchantmentEntry enchantmentEntry : children()) {
+            if (enchantmentEntry.maxPriceField.isFocused()) return enchantmentEntry.maxPriceField.keyPressed(input);
+            if (enchantmentEntry.levelField.isFocused()) return enchantmentEntry.levelField.keyPressed(input);
         }
         return super.keyPressed(input);
     }
@@ -221,7 +262,9 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     public boolean keyReleased(KeyEvent input) {
         if (this.searchField != null && this.searchField.isFocused()) return this.searchField.keyReleased(input);
         int keyCode = input.input();
-        if(!(keyCode == InputConstants.KEY_BACKSPACE || (keyCode >= InputConstants.KEY_0 && keyCode <= InputConstants.KEY_9) || keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT)) return false;
+        if (!(keyCode == InputConstants.KEY_BACKSPACE || keyCode == InputConstants.KEY_DELETE || (keyCode >= InputConstants.KEY_0 && keyCode <= InputConstants.KEY_9) || keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT)) {
+            return false;
+        }
         for (EnchantmentEntry enchantmentEntry : this.children()) {
             enchantmentEntry.maxPriceField.keyReleased(input);
             enchantmentEntry.levelField.keyReleased(input);
@@ -232,10 +275,11 @@ public class EnchantmentsListWidget extends AbstractSelectionList<EnchantmentEnt
     @Override
     public boolean charTyped(CharacterEvent input) {
         if (this.searchField != null && this.searchField.isFocused()) return this.searchField.charTyped(input);
-        if(!input.isAllowedChatCharacter()) return false;
+        if (!input.isAllowedChatCharacter()) return false;
+        if (!Character.isDigit(input.codepoint())) return false;
         for (EnchantmentEntry enchantmentEntry : this.children()) {
-            enchantmentEntry.maxPriceField.charTyped(input);
-            enchantmentEntry.levelField.charTyped(input);
+            if (enchantmentEntry.maxPriceField.isFocused()) return enchantmentEntry.maxPriceField.charTyped(input);
+            if (enchantmentEntry.levelField.isFocused()) return enchantmentEntry.levelField.charTyped(input);
         }
         return super.charTyped(input);
     }

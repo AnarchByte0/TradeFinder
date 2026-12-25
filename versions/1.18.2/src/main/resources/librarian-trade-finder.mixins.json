@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "de.greenman999.librariantradefinder.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ClientConnectionMixin"
+  ]
+}

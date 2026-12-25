@@ -2,9 +2,7 @@ package de.greenman999.librariantradefinder.screens;
 
 import de.greenman999.librariantradefinder.LibrarianTradeFinder;
 import de.greenman999.librariantradefinder.config.TradeFinderConfig;
-import org.joml.Matrix3x2fStack;
-
-import java.util.List;
+import de.greenman999.librariantradefinder.util.EnchantmentMeta;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -13,14 +11,23 @@ import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import org.joml.Matrix3x2fStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEntry> {
+
+    private static final ItemStack EMERALD_ICON = new ItemStack(Items.EMERALD);
 
     public final Enchantment enchantment;
     public final EditBox maxPriceField;
     public final EditBox levelField;
+    private final ItemStack icon;
+    private final EnchantmentMeta.Category category;
     public int x;
     public int y;
     public int entryWidth;
@@ -32,23 +39,40 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
     public EnchantmentEntry(Enchantment enchantment) {
         super();
         this.enchantment = enchantment;
-        this.enabled = LibrarianTradeFinder.getConfig().enchantments.get(enchantment).isEnabled();
         this.enchantmentOption = LibrarianTradeFinder.getConfig().enchantments.get(enchantment);
+        this.enabled = enchantmentOption.isEnabled();
+        this.icon = EnchantmentMeta.getIcon(enchantment);
+        this.category = EnchantmentMeta.getCategory(enchantment);
 
-        //maxPriceField = new TextFieldWidget(MinecraftClient.getInstance().textRenderer, 0, 0, 50, 20, Text.of("Max Price"));
-        maxPriceField = new EditBox(Minecraft.getInstance().font, 0, 0, 20, 14, Component.translatable("tradefinderui.enchantments.price.name"));
+        maxPriceField = new EditBox(Minecraft.getInstance().font, 0, 0, 22, 14, Component.translatable("tradefinderui.enchantments.price.name"));
         maxPriceField.setMaxLength(2);
         maxPriceField.setValue(String.valueOf(enchantmentOption.getMaxPrice()));
-        //maxPriceField.setDrawsBackground(false);
+        maxPriceField.setResponder(s -> {
+            int val = parseIntOrDefault(s, 64);
+            enchantmentOption.setMaxPrice(Math.clamp(val, 5, 64));
+        });
 
         levelField = new EditBox(Minecraft.getInstance().font, 0, 0, 14, 14, Component.translatable("tradefinderui.enchantments.level.name"));
         levelField.setMaxLength(1);
         levelField.setValue(String.valueOf(enchantmentOption.getLevel()));
+        levelField.setResponder(s -> {
+            int val = parseIntOrDefault(s, this.enchantment.getMaxLevel());
+            enchantmentOption.setLevel(Math.clamp(val, 1, this.enchantment.getMaxLevel()));
+        });
+    }
 
+    private static int parseIntOrDefault(String s, int fallback) {
+        if (s == null || s.isEmpty()) return fallback;
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     @Override
     public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        Minecraft mc = Minecraft.getInstance();
         Matrix3x2fStack matrices = context.pose();
         int x = this.getX();
         int y = this.getY();
@@ -57,71 +81,117 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         this.entryWidth = this.getWidth();
         this.entryHeight = this.getHeight();
 
-        Font textRenderer = Minecraft.getInstance().font;
+        Font textRenderer = mc.font;
         Component enchantmentText = this.enchantment.description();
 
-        if (!maxPriceField.getValue().isEmpty() && !maxPriceField.canConsumeInput() &&
-                (Integer.parseInt(maxPriceField.getValue()) > 64 || Integer.parseInt(maxPriceField.getValue()) < 5)) {
-            maxPriceField.setValue("64");
+        if (!maxPriceField.getValue().isEmpty() && !maxPriceField.canConsumeInput()) {
+            int parsed = parseIntOrDefault(maxPriceField.getValue(), 64);
+            if (parsed > 64 || parsed < 5) {
+                maxPriceField.setValue("64");
+            }
         }
-        if (!levelField.getValue().isEmpty() && !levelField.canConsumeInput() &&
-                (Integer.parseInt(levelField.getValue()) > this.enchantment.getMaxLevel() || Integer.parseInt(levelField.getValue()) < 1)) {
-            levelField.setValue(String.valueOf(this.enchantment.getMaxLevel()));
+        if (!levelField.getValue().isEmpty() && !levelField.canConsumeInput()) {
+            int parsed = parseIntOrDefault(levelField.getValue(), this.enchantment.getMaxLevel());
+            if (parsed > this.enchantment.getMaxLevel() || parsed < 1) {
+                levelField.setValue(String.valueOf(this.enchantment.getMaxLevel()));
+            }
         }
 
         enchantmentOption.setEnabled(enabled);
-        enchantmentOption.setMaxPrice(!maxPriceField.getValue().isEmpty() ? Integer.parseInt(maxPriceField.getValue()) : 64);
-        enchantmentOption.setLevel(!levelField.getValue().isEmpty() ? Integer.parseInt(levelField.getValue()) : this.enchantment.getMaxLevel());
+        enchantmentOption.setMaxPrice(Math.clamp(parseIntOrDefault(maxPriceField.getValue(), 64), 5, 64));
+        enchantmentOption.setLevel(Math.clamp(parseIntOrDefault(levelField.getValue(), this.enchantment.getMaxLevel()), 1, this.enchantment.getMaxLevel()));
 
         if (y < 8) return;
 
         maxPriceField.setVisible(enabled);
         levelField.setVisible(enabled);
 
-        int maxPriceX = x + entryWidth - 21;
-        int levelX = maxPriceX - 15 - 14;
+        int rowBottom = y + entryHeight - 2;
+        int maxPriceX = x + entryWidth - 25;
+        int levelX = maxPriceX - 38;
 
         if (enabled) {
-            context.fill(x, y, x + entryWidth, y + entryHeight - 4, 0x3F00FF00);
+            context.fill(x, y, x + entryWidth, rowBottom, hovered ? 0x5015C850 : 0x3800B840);
+            context.outline(x, y, entryWidth, rowBottom - y, 0x7000FF66);
+            context.fill(x, y, x + 2, rowBottom, 0xFF55FF55);
 
-            context.text(textRenderer, Component.nullToEmpty("$:"), maxPriceX - 10, y + 4, 0xFFFFFFFF);
-            context.text(textRenderer, Component.nullToEmpty("LVL:"), levelX - 23, y + 4, 0xFFFFFFFF);
+            context.item(EMERALD_ICON, maxPriceX - 17, y + (rowBottom - y - 16) / 2);
+            context.text(textRenderer, Component.nullToEmpty("LV:"), levelX - 18, y + (rowBottom - y - 7) / 2, 0xFFD0FFD0);
         } else {
-            context.fill(x, y, x + entryWidth, y + entryHeight - 4, 0x1AC7C0C0);
+            context.fill(x, y, x + entryWidth, rowBottom, hovered ? 0x44353535 : 0x26181818);
+            if (hovered) {
+                context.outline(x, y, entryWidth, rowBottom - y, 0x55FFFFFF);
+            }
+            context.fill(x, y, x + 2, rowBottom, category.color);
         }
 
-        context.text(textRenderer, enchantmentText, 8, y + 4, 0xFFFFFFFF);
+        context.item(icon, x + 4, y + (rowBottom - y - 16) / 2);
+
+        int nameColor = enabled ? 0xFFFFFFFF : 0xFFE0E0E0;
+        context.text(textRenderer, enchantmentText, x + 23, y + (rowBottom - y - 7) / 2, nameColor);
+
+        if (!enabled) {
+            int maxLvl = enchantment.getMaxLevel();
+            int minP = EnchantmentMeta.getMinEmeraldPrice(enchantment, maxLvl);
+            String hint = "L" + maxLvl + " · " + minP + "+";
+            context.text(textRenderer, hint, x + entryWidth - textRenderer.width(hint) - 6, y + (rowBottom - y - 7) / 2, 0xFF888888);
+        }
+
+        // Hover tooltip for enchantment info + vanilla min/max prices
+        int nameAreaRight = enabled ? (levelX - 22) : (x + entryWidth - 4);
+        if (hovered && mouseX >= x && mouseX < nameAreaRight && mouseY > y && mouseY < rowBottom) {
+            int maxLvl = enchantment.getMaxLevel();
+            int curLvl = Math.clamp(enchantmentOption.getLevel(), 1, maxLvl);
+            int minPrice = EnchantmentMeta.getMinEmeraldPrice(enchantment, curLvl);
+            int maxPrice = EnchantmentMeta.getMaxEmeraldPrice(enchantment, curLvl);
+            ArrayList<Component> tip = new ArrayList<>();
+            tip.add(enchantmentText.copy().withStyle(ChatFormatting.AQUA));
+            tip.add(Component.translatable("tradefinderui.tooltip.category", category.getDisplayName()).withStyle(ChatFormatting.GRAY));
+            tip.add(Component.translatable("tradefinderui.tooltip.max-level", maxLvl).withStyle(ChatFormatting.GRAY));
+            tip.add(Component.translatable("tradefinderui.tooltip.price-range", curLvl, minPrice, maxPrice, Component.translatable("item.minecraft.emerald")).withStyle(ChatFormatting.GREEN));
+            if (EnchantmentMeta.isDoublePriceTreasure(enchantment)) {
+                tip.add(Component.translatable("tradefinderui.tooltip.treasure").withStyle(ChatFormatting.GOLD));
+            }
+            context.setComponentTooltipForNextFrame(mc.font, tip, mouseX, y + 26);
+        }
 
         matrices.pushMatrix();
         matrices.translate(0, 0);
+        int fieldY = y + (rowBottom - y - 14) / 2;
         maxPriceField.setX(maxPriceX);
-        maxPriceField.setY(y + 1);
+        maxPriceField.setY(fieldY);
         maxPriceField.extractRenderState(context, mouseX, mouseY, deltaTicks);
 
         levelField.setX(levelX);
-        levelField.setY(y + 1);
+        levelField.setY(fieldY);
         levelField.extractRenderState(context, mouseX, mouseY, deltaTicks);
         matrices.popMatrix();
 
         if (maxPriceField.canConsumeInput()) {
-            context.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(Component.translatable("tradefinderui.enchantments.price.tooltip.1").withStyle(ChatFormatting.GRAY),
+            context.setComponentTooltipForNextFrame(mc.font, List.of(
+                    Component.translatable("tradefinderui.enchantments.price.tooltip.1").withStyle(ChatFormatting.GRAY),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.2").withStyle(ChatFormatting.GRAY),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.3").withStyle(ChatFormatting.GRAY),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.4").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.5").withStyle(ChatFormatting.GRAY)), maxPriceField.getX() - 8, y + 32);
+                    Component.translatable("tradefinderui.enchantments.price.tooltip.5").withStyle(ChatFormatting.GRAY)
+            ), maxPriceField.getX() - 8, y + 26);
         }
 
-        if(mouseX > x + entryWidth - 21 - 10 - 2 && mouseX < x + entryWidth - 21 - 2 && mouseY > y && mouseY < y + entryHeight && enabled && !maxPriceField.canConsumeInput()) {
-            context.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(Component.translatable("tradefinderui.enchantments.price.tooltip.title").withStyle(ChatFormatting.GREEN),
+        if (hovered && mouseX > maxPriceX - 18 && mouseX < maxPriceX && mouseY > y && mouseY < rowBottom && enabled && !maxPriceField.canConsumeInput()) {
+            context.setComponentTooltipForNextFrame(mc.font, List.of(
+                    Component.translatable("tradefinderui.enchantments.price.tooltip.title").withStyle(ChatFormatting.GREEN),
                     Component.empty(),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.1").withStyle(ChatFormatting.GRAY),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.2").withStyle(ChatFormatting.GRAY),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.3").withStyle(ChatFormatting.GRAY),
                     Component.translatable("tradefinderui.enchantments.price.tooltip.4").withStyle(ChatFormatting.GRAY),
-                    Component.translatable("tradefinderui.enchantments.price.tooltip.5").withStyle(ChatFormatting.GRAY)), mouseX, y + 32);
+                    Component.translatable("tradefinderui.enchantments.price.tooltip.5").withStyle(ChatFormatting.GRAY)
+            ), mouseX, y + 26);
         }
-        if(mouseX > x + entryWidth - 21 - 15 - 14 - 23 - 2 && mouseX < x + entryWidth - 21 - 15 - 14 - 2 && mouseY > y && mouseY < y + entryHeight && enabled && !maxPriceField.canConsumeInput()) {
-            context.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(Component.translatable("tradefinderui.enchantments.level.tooltip").withStyle(ChatFormatting.GREEN)), mouseX, y + 32);
+        if (hovered && mouseX > levelX - 20 && mouseX < levelX && mouseY > y && mouseY < rowBottom && enabled && !maxPriceField.canConsumeInput()) {
+            context.setComponentTooltipForNextFrame(mc.font, List.of(
+                    Component.translatable("tradefinderui.enchantments.level.tooltip").withStyle(ChatFormatting.GREEN)
+            ), mouseX, y + 26);
         }
     }
 
@@ -130,17 +200,12 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
         double mouseX = click.x();
         double mouseY = click.y();
 
-        int i = 0;
-        if(enabled) {
-            i = 21 + 15 + 14;
-        }
-        if(mouseX > this.x && mouseX < this.x + this.entryWidth - i
-                && mouseY > this.y && mouseY < this.y + entryHeight - 4) {
+        int rowBottom = this.y + this.entryHeight - 2;
+        int reservedRight = enabled ? (25 + 38 + 20) : 0;
+        if (mouseX > this.x && mouseX < this.x + this.entryWidth - reservedRight
+                && mouseY > this.y && mouseY < rowBottom) {
             enabled = !enabled;
-            return true;
-        } else if(mouseX > this.x + entryWidth - 21 - 10 - 4 && mouseX < this.x + this.entryWidth - 21
-                && mouseY > this.y && mouseY < this.y + entryHeight - 4 && enabled) {
-            enabled = false;
+            enchantmentOption.setEnabled(enabled);
             return true;
         }
         return false;
@@ -161,16 +226,13 @@ public class EnchantmentEntry extends AbstractSelectionList.Entry<EnchantmentEnt
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        // Adjust options by hovering the mouse over the text field and scrolling
-        // 'amount' is +1.0 or -1.0, sometimes +2.0 or +3.0 for mouse wheels that (physically) snap to positions.
-        // There are also mouse wheels that scroll smoothly; the current implementation maybe doesn't work properly with them
-        if (maxPriceField.isMouseOver(mouseX, mouseY)){
-            enchantmentOption.setMaxPrice(Mth.clamp((int) (enchantmentOption.getMaxPrice() + verticalAmount), 5, 64));
+        if (!enabled) return false;
+        if (maxPriceField.isMouseOver(mouseX, mouseY)) {
+            enchantmentOption.setMaxPrice(Math.clamp((int) (enchantmentOption.getMaxPrice() + verticalAmount), 5, 64));
             maxPriceField.setValue(String.valueOf(enchantmentOption.getMaxPrice()));
             return true;
-        }
-        else if (levelField.isMouseOver(mouseX, mouseY)){
-            enchantmentOption.setLevel(Mth.clamp((int) (enchantmentOption.getLevel() + verticalAmount), 1, enchantment.getMaxLevel()));
+        } else if (levelField.isMouseOver(mouseX, mouseY)) {
+            enchantmentOption.setLevel(Math.clamp((int) (enchantmentOption.getLevel() + verticalAmount), 1, enchantment.getMaxLevel()));
             levelField.setValue(String.valueOf(enchantmentOption.getLevel()));
             return true;
         }

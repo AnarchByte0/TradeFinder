@@ -3,6 +3,8 @@ plugins {
     id 'net.neoforged.moddev' version "${moddev_version}"
 }
 
+def repoRoot = file("../../..")
+
 version = project.mod_version
 group = project.maven_group
 
@@ -49,7 +51,21 @@ jar {
     manifest {
         attributes 'MixinConfigs': 'librarian-trade-finder.mixins.json'
     }
-    from("../../../LICENSE") {
+    from(new File(repoRoot, "LICENSE")) {
         rename { "LICENSE_${project.archives_base_name}" }
+    }
+}
+
+sourceSets {
+    main {
+        resources.srcDir new File(repoRoot, "common/src/main/resources")
+        java.srcDir new File(repoRoot, "common/src/main/java")
+        java.srcDir new File(repoRoot, "loader-neoforge/src/main/java")
+        if (project.hasProperty("compat_dirs")) {
+            project.property("compat_dirs").toString().split(",").each { d ->
+                def trimmed = d.trim()
+                if (trimmed) java.srcDir new File(repoRoot, "${trimmed}/src/main/java")
+            }
+        }
     }
 }

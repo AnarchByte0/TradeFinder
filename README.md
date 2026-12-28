@@ -1,62 +1,102 @@
+<div align="center">
+
+<img src="common/src/main/resources/assets/librarian-trade-finder/icon.png" alt="Trade Finder logo" width="96" height="96" />
+
 # Trade Finder
 
-A client-side Fabric & NeoForge mod that helps you find the exact enchanted book trades you want from Librarian Villagers — with a clean icon UI, category sorting, one-click min-price presets, Auto-Buy, Auto-Disconnect, configurable tick delay, cured villager discounts, and 16 languages.
+### Modern Librarian Villager Trade Finder for Minecraft
 
-> **Continuation / Fork:** Trade Finder is an active continuation of [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) by **Greenman999**, licensed under [GPL-3.0](https://github.com/AnarchByte0/TradeFinder/blob/main/LICENSE).  
-> Compared to the original, this fork adds a redesigned UI with item icons and category sorting, one-click minimum-price presets, custom preset management, improved `/tf` commands with tab completion, smart auto-detection, safety checks, expanded localization, and multi-version Fabric & NeoForge support.
+**Automatically find the exact enchanted book trades you want from Librarian Villagers on Fabric and NeoForge (Minecraft 1.16.5–26.4.x) — client-side only.**
+
+Free, open-source continuation of [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) with a redesigned icon UI, category sorting, one-click minimum-price presets, **Auto-Buy**, **Auto-Disconnect**, configurable tick delay, cured villager discounts, and **16 native languages**.
+
+[![Latest Release](https://img.shields.io/github/v/release/AnarchByte0/TradeFinder?style=for-the-badge&color=blue&cacheSeconds=300)](https://github.com/AnarchByte0/TradeFinder/releases/latest)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.16.5%E2%80%9326.4.x-62B47A?style=for-the-badge)](#download--install)
+[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-lightgrey?style=for-the-badge)](#download--install)
+[![Side](https://img.shields.io/badge/Environment-Client--side-orange?style=for-the-badge)](#download--install)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge)](#credits--license)
+<br>
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/anarchbyte)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/anarchbyte)
+
+[Download & Install](#download--install) • [Quick Start](#quick-start) • [Why Players Use Trade Finder](#why-players-use-trade-finder) • [Commands & Keybindings](#commands--keybindings) • [Supported Versions](#supported-versions) • [FAQ](#faq) • [Credits & License](#credits--license)
+
+**English** • [Українська](README.uk.md)
+
+</div>
+
+---
 
 ![Trade Finder UI](https://cdn.modrinth.com/data/VkTdhN8q/images/7369940a3a6c3f6225fa422e3ff2b4d726f2fdcd.png)
 
 ---
 
-## Features
+## Download & Install
 
-- **Modern Enchantment Browser** — Enchantments are organized into clear categories (**General**, **Tool**, **Weapon**, **Armor**, **Bow/Crossbow**, **Trident**, **Fishing**, **Curses**, **Other**) with item icons and color-coded accents.
-- **Fast Selection & Price Hints**
-  - **Left-click** to toggle an enchantment on/off.
-  - **Right-click** to toggle an enchantment on/off — when enabling, sets **max level & vanilla minimum emerald price** automatically.
-  - **Scroll** over price/level fields to adjust values quickly.
-  - **Dynamic tooltips** showing exact vanilla emerald ranges (including 2× treasure book prices).
-- **One-Click Quick Presets** — Instantly configure popular bundles (`Mending`, `Best Tools`, `Best Armor`, `Best Sword`, `Best Bow`, `Trident/Mace`) at max level and minimum price.
-- **Custom Presets** — Save, cycle (`▾`), load, and delete your own presets in the UI or via `/tf preset`.
-- **Smart Auto-Detect & Safety** — Automatically locates the nearest librarian and lectern when starting, prevents accidental axe breakage, warns when out of lecterns or out of range, includes packet/profession watchdogs so searching never hangs, respects cured villager discounts, and supports optional **Max tries**, **Match ANY / ALL**, **Auto-Buy** (locks trade with 1 book), **Auto-Disconnect**, configurable **Delay (ticks)**, live actionbar **last rolled trade**, and sound notifications.
-- **Search & Filtering** — Filter by category or active selections, search by name/ID/category, and reset with one click (`×` / `Reset` / `Min$`).
-- **Native Localization** — Built-in translations for **16 locales** (**English (US & UK)**, **Ukrainian**, **Polish**, **Spanish (ES & MX)**, **Portuguese (BR)**, **French**, **German**, **Italian**, **Czech**, **Turkish**, **Japanese**, **Korean**, and **Chinese (Simplified & Traditional)**), using Minecraft's own language keys for enchantments, items, and toggles.
+Download the matching JAR for your Minecraft version and loader from **[Modrinth](https://modrinth.com/project/tradefinder/versions)** or **[GitHub Releases](https://github.com/AnarchByte0/TradeFinder/releases/latest)**.
+
+### Fabric (`1.16.5`–`26.4.1`)
+1. Install [Fabric Loader](https://fabricmc.net/) and [Fabric API](https://modrinth.com/mod/fabric-api) *(optional: [Mod Menu](https://modrinth.com/mod/modmenu))*.
+2. Drop `tradefinder-<version>-<mc>.jar` into your `mods/` folder.
+3. Launch Minecraft and press **`C`** (or run `/tf`) to open the UI.
+
+### NeoForge (`1.20.4`–`26.4.1`)
+1. Install [NeoForge](https://neoforged.net/) *(no extra dependencies needed — built-in config button included)*.
+2. Drop `tradefinder-<version>-neoforge-<mc>.jar` into your `mods/` folder.
+3. Launch Minecraft and press **`C`** (or run `/tf`) to open the UI.
 
 ---
 
 ## Quick Start
 
 1. Place a lectern in front of an unlocked Librarian Villager (keep spare lecterns in your inventory/off-hand and an axe in your main hand).
-2. Press **`C`** (or run `/tf`) to open the config screen and pick the enchantments or a quick preset.
-3. Press **`I`** while looking at the lectern (or run `/tf auto`) to select your target — if none is selected, Trade Finder will auto-detect the nearest pair on start.
-4. Press **`O`** or click **Start Search** to begin, and press **`O`** / **Stop Search** / `/tf stop` anytime to stop.
+2. Press **`C`** (or run `/tf`) to open the config UI and pick enchantments or click a **Quick Preset**.
+3. Press **`I`** while looking at the lectern (or run `/tf auto`) — if none is selected, Trade Finder automatically detects the nearest pair on start.
+4. Press **`O`** or click **Start Search** to begin; press **`O`**, **Stop Search**, or `/tf stop` anytime to stop.
 
 > **Note:** Check your server's rules before using trade automation mods on multiplayer servers.
 
 ---
 
-## Requirements
+## Why Players Use Trade Finder
 
-- **Environment:** Client-side only (no server installation needed)
-- **Mod Loader:** [Fabric](https://fabricmc.net/) or [NeoForge](https://neoforged.net/)
-- **Fabric dependencies:** [Fabric API](https://modrinth.com/mod/fabric-api) (required), [Mod Menu](https://modrinth.com/mod/modmenu) (optional)
-- **NeoForge dependencies:** None (built-in config screen button)
-- **Supported Versions:** Download the matching JAR from the [Versions](https://modrinth.com/project/tradefinder/versions) tab (see the full compatibility table on [GitHub](https://github.com/AnarchByte0/TradeFinder/blob/main/versions/README.md)).
+* **Modern Enchantment Browser:** Enchantments grouped into clear categories (**General**, **Tool**, **Weapon**, **Armor**, **Bow/Crossbow**, **Trident**, **Fishing**, **Curses**, **Other**) with item icons and color-coded accents.
+* **Fast LMB / RMB Toggle & Price Hints:**
+  * **Left-click** anywhere on a row (outside input boxes) to toggle an enchantment on/off.
+  * **Right-click** to toggle on/off — when enabling, automatically sets **max level & vanilla minimum emerald price**.
+  * **Scroll** over price/level fields to adjust values quickly.
+  * **Dynamic tooltips** showing exact vanilla emerald ranges (including 2× treasure book prices).
+* **One-Click Quick Presets & Custom Presets:** Instantly apply bundles (`Mending`, `Best Tools`, `Best Armor`, `Best Sword`, `Best Bow`, `Trident/Mace`) or save/cycle (`▾`)/load/delete your own presets.
+* **Reliability & Safety Watchdogs:** Prevents accidental axe breakage, warns when out of lecterns or out of range, includes packet/profession watchdogs so searching never hangs, stops packet spam while waiting, and respects **cured villager discounts** (`getCostA()`).
+* **AFK Features:** Optional **Auto-Buy** (buys strictly 1 book to lock the trade), **Auto-Disconnect**, configurable **Delay (0–100 ticks)**, **Max tries**, **Match ANY / ALL**, live actionbar **last rolled trade**, and sound alerts.
+* **16 Native Locales:** English (US & UK), Ukrainian, Polish, Spanish (ES & MX), Portuguese (BR), French, German, Italian, Czech, Turkish, Japanese, Korean, and Chinese (Simplified & Traditional) — using Minecraft's own language keys for enchantments, items, and toggles.
+
+### Trade Finder vs. Original Librarian Trade Finder
+
+| Feature | Trade Finder | Original Librarian Trade Finder |
+| :--- | :--- | :--- |
+| **Minecraft Versions** | **`1.16.5`–`26.4.1`** | Stops at `26.1.2` |
+| **Mod Loaders** | **Fabric + NeoForge** | Fabric only |
+| **UI & Presets** | **Icons, categories, search, Quick & Custom presets** | Basic flat list |
+| **Cured Villager Discounts** | **Fixed (`getCostA()`)** | Checks base cost |
+| **Packet & Profession Watchdogs** | **Built-in (no infinite hang)** | Not included |
+| **Auto-Buy / Auto-DC / Tick Delay** | **Built-in** | Not included |
+| **Translations** | **16 locales** | Limited |
 
 ---
 
-<details>
-<summary><b>Commands &amp; Keybindings</b></summary>
+## Commands & Keybindings
 
 ### Default Keybindings
-- **`I`** — Select Lectern & Librarian (auto fallback)
-- **`O`** — Start / Stop Search
-- **`C`** — Open Config UI
+| Action | Default Key |
+| :--- | :--- |
+| **Select Lectern & Librarian** *(auto fallback)* | `I` |
+| **Start / Stop Search** | `O` |
+| **Open Config UI** | `C` |
 
 ### Commands (`/tf` or `/tradefinder`)
 | Command | Description |
-| --- | --- |
+| :--- | :--- |
 | `/tf` / `/tf ui` / `/tf config` | Open the settings UI |
 | `/tf help` | Show command & keybind summary |
 | `/tf status` | Show current state, target coordinates/distance, and active enchantments |
@@ -71,7 +111,29 @@ A client-side Fabric & NeoForge mod that helps you find the exact enchanted book
 | `/tf preset save\|load\|delete\|list [name]` | Manage custom presets (with tab completion) |
 | `/tf stop` | Stop searching |
 
-</details>
+---
+
+## Supported Versions
+
+| Loader | Minecraft Versions | Dependencies |
+| :--- | :--- | :--- |
+| **Fabric** | `1.16.5`, `1.17.1`, `1.18.2`, `1.19.2`, `1.19.4`, `1.20.1`, `1.20.4`, `1.20.6`, `1.21.1`, `1.21.4`, `1.21.8`, `1.21.11`, `26.1.2`, `26.2`, `26.3`, `26.4.1` | [Fabric API](https://modrinth.com/mod/fabric-api) (required), [Mod Menu](https://modrinth.com/mod/modmenu) (optional) |
+| **NeoForge** | `1.20.4`, `1.20.6`, `1.21.1`, `1.21.4`, `1.21.8`, `1.21.11`, `26.1.2`, `26.2`, `26.3`, `26.4.1` | None (built-in config screen button) |
+
+See the full compatibility table in [versions/README.md](versions/README.md).
+
+---
+
+## FAQ
+
+**Does Trade Finder need to be installed on the server?**
+No. It is **100% client-side**.
+
+**Why did Trade Finder buy only 1 book with Auto-Buy?**
+Auto-Buy uses a single `PICKUP` click on the result slot specifically to lock the librarian's profession with 1 book without wasting emeralds.
+
+**How do I report a bug or request a version?**
+[Open an issue on GitHub](https://github.com/AnarchByte0/TradeFinder/issues/new/choose) with your Minecraft version, loader (`Fabric` / `NeoForge`), and `logs/latest.log`.
 
 ---
 
@@ -88,4 +150,4 @@ If you find **Trade Finder** useful, consider supporting development:
 - **Original project:** [Librarian Trade Finder](https://github.com/Greeenman999/LibrarianTradeFinder) by **Greenman999**
 - **Contributors & community ideas (upstream PRs/issues):** LuminousMonkey, Schauweg, MotWnb, someoldman, pizzav-xyz, wlfio, Thanos1716, dmnex88, xuezbot, 8am5ir, CodeCorruption0, HexVortex-IO
 - **Source & Issues:** [GitHub](https://github.com/AnarchByte0/TradeFinder) · [Report a Bug](https://github.com/AnarchByte0/TradeFinder/issues)
-- **License:** [GPL-3.0](https://github.com/AnarchByte0/TradeFinder/blob/main/LICENSE)
+- **License:** [GPL-3.0](LICENSE)

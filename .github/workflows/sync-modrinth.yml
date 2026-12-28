@@ -1,0 +1,70 @@
+name: Sync Modrinth Description
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - README.md
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_PROJECT_ID: VkTdhN8q
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Update Modrinth project description, body, and donation URLs
+        shell: python
+        run: |
+          import json, os, sys, urllib.request, urllib.error
+
+          token = os.environ.get("MODRINTH_TOKEN", "").strip()
+          project_id = os.environ.get("MODRINTH_PROJECT_ID", "").strip()
+          if not token or not project_id:
+              print("MODRINTH_TOKEN or MODRINTH_PROJECT_ID not set; skipping sync.")
+              sys.exit(0)
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              body = f.read()
+
+          # Rewrite relative links/images so they resolve cleanly on Modrinth
+          body = body.replace(
+              'src="common/src/main/resources/assets/librarian-trade-finder/icon.png"',
+              'src="https://raw.githubusercontent.com/AnarchByte0/TradeFinder/main/common/src/main/resources/assets/librarian-trade-finder/icon.png"',
+          )
+          for rel in ("README.uk.md", "versions/README.md", "LICENSE"):
+              body = body.replace(f"({rel})", f"(https://github.com/AnarchByte0/TradeFinder/blob/main/{rel})")
+
+          payload = json.dumps({
+              "title": "Trade Finder",
+              "description": "Client-side Fabric & NeoForge mod to find Librarian Villager trades with icon UI, presets, Auto-Buy, Auto-DC, tick delay & 16 languages.",
+              "body": body,
+              "donation_urls": [
+                  {"id": "ko-fi", "platform": "Ko-fi", "url": "https://ko-fi.com/anarchbyte"},
+                  {"id": "bmac", "platform": "Buy Me a Coffee", "url": "https://buymeacoffee.com/anarchbyte"},
+              ],
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              f"https://api.modrinth.com/v2/project/{project_id}",
+              data=payload,
+              method="PATCH",
+              headers={
+                  "Authorization": token,
+                  "User-Agent": "AnarchByte0/TradeFinder/readme-sync",
+                  "Content-Type": "application/json",
+              },
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  print(f"Modrinth project updated: HTTP {resp.status}")
+          except urllib.error.HTTPError as e:
+              print(f"Modrinth API error: HTTP {e.code} {e.read().decode('utf-8', errors='replace')}", file=sys.stderr)
+              sys.exit(1)

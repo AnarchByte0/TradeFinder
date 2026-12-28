@@ -65,33 +65,33 @@ jobs:
           SELECTED: ${{ inputs.version }}
         run: |
           ALL_TARGETS='[
-            {"name":"root-26.4.1","dir":".","java":"25"},
-            {"name":"mc-26.4.1","dir":"versions/fabric/26.4.1","java":"25"},
-            {"name":"mc-26.3","dir":"versions/fabric/26.3","java":"25"},
-            {"name":"mc-26.2","dir":"versions/fabric/26.2","java":"25"},
-            {"name":"mc-26.1.2","dir":"versions/fabric/26.1.2","java":"25"},
-            {"name":"mc-1.21.11","dir":"versions/fabric/1.21.11","java":"25"},
-            {"name":"mc-1.21.8","dir":"versions/fabric/1.21.8","java":"25"},
-            {"name":"mc-1.21.4","dir":"versions/fabric/1.21.4","java":"25"},
-            {"name":"mc-1.21.1","dir":"versions/fabric/1.21.1","java":"25"},
-            {"name":"mc-1.20.6","dir":"versions/fabric/1.20.6","java":"25"},
-            {"name":"mc-1.20.4","dir":"versions/fabric/1.20.4","java":"25"},
-            {"name":"mc-1.20.1","dir":"versions/fabric/1.20.1","java":"25"},
-            {"name":"mc-1.19.4","dir":"versions/fabric/1.19.4","java":"25"},
-            {"name":"mc-1.19.2","dir":"versions/fabric/1.19.2","java":"25"},
-            {"name":"mc-1.18.2","dir":"versions/fabric/1.18.2","java":"25"},
-            {"name":"mc-1.17.1","dir":"versions/fabric/1.17.1","java":"25"},
-            {"name":"mc-1.16.5","dir":"versions/fabric/1.16.5","java":"25"},
-            {"name":"neoforge-26.4.1","dir":"versions/neoforge/26.4.1","java":"25"},
-            {"name":"neoforge-26.3","dir":"versions/neoforge/26.3","java":"25"},
-            {"name":"neoforge-26.2","dir":"versions/neoforge/26.2","java":"25"},
-            {"name":"neoforge-26.1.2","dir":"versions/neoforge/26.1.2","java":"25"},
-            {"name":"neoforge-1.21.11","dir":"versions/neoforge/1.21.11","java":"21"},
-            {"name":"neoforge-1.21.8","dir":"versions/neoforge/1.21.8","java":"21"},
-            {"name":"neoforge-1.21.4","dir":"versions/neoforge/1.21.4","java":"21"},
-            {"name":"neoforge-1.21.1","dir":"versions/neoforge/1.21.1","java":"21"},
-            {"name":"neoforge-1.20.6","dir":"versions/neoforge/1.20.6","java":"21"},
-            {"name":"neoforge-1.20.4","dir":"versions/neoforge/1.20.4","java":"21"}
+            {"name":"root-26.4.1","dir":".","java":"25","wrapper":"./gradlew"},
+            {"name":"mc-26.4.1","dir":"versions/fabric/26.4.1","java":"25","wrapper":"../../../gradlew"},
+            {"name":"mc-26.3","dir":"versions/fabric/26.3","java":"25","wrapper":"../../../gradlew"},
+            {"name":"mc-26.2","dir":"versions/fabric/26.2","java":"25","wrapper":"../../../gradlew"},
+            {"name":"mc-26.1.2","dir":"versions/fabric/26.1.2","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.21.11","dir":"versions/fabric/1.21.11","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.21.8","dir":"versions/fabric/1.21.8","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.21.4","dir":"versions/fabric/1.21.4","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.21.1","dir":"versions/fabric/1.21.1","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.20.6","dir":"versions/fabric/1.20.6","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.20.4","dir":"versions/fabric/1.20.4","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.20.1","dir":"versions/fabric/1.20.1","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.19.4","dir":"versions/fabric/1.19.4","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.19.2","dir":"versions/fabric/1.19.2","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.18.2","dir":"versions/fabric/1.18.2","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.17.1","dir":"versions/fabric/1.17.1","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"mc-1.16.5","dir":"versions/fabric/1.16.5","java":"25","wrapper":"../../../wrappers/gradle-9.4.1/gradlew"},
+            {"name":"neoforge-26.4.1","dir":"versions/neoforge/26.4.1","java":"25","wrapper":"../../../gradlew"},
+            {"name":"neoforge-26.3","dir":"versions/neoforge/26.3","java":"25","wrapper":"../../../gradlew"},
+            {"name":"neoforge-26.2","dir":"versions/neoforge/26.2","java":"25","wrapper":"../../../gradlew"},
+            {"name":"neoforge-26.1.2","dir":"versions/neoforge/26.1.2","java":"25","wrapper":"../../../gradlew"},
+            {"name":"neoforge-1.21.11","dir":"versions/neoforge/1.21.11","java":"21","wrapper":"../../../gradlew"},
+            {"name":"neoforge-1.21.8","dir":"versions/neoforge/1.21.8","java":"21","wrapper":"../../../gradlew"},
+            {"name":"neoforge-1.21.4","dir":"versions/neoforge/1.21.4","java":"21","wrapper":"../../../gradlew"},
+            {"name":"neoforge-1.21.1","dir":"versions/neoforge/1.21.1","java":"21","wrapper":"../../../gradlew"},
+            {"name":"neoforge-1.20.6","dir":"versions/neoforge/1.20.6","java":"21","wrapper":"../../../gradlew"},
+            {"name":"neoforge-1.20.4","dir":"versions/neoforge/1.20.4","java":"21","wrapper":"../../../gradlew"}
           ]'
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$SELECTED" ] && [ "$SELECTED" != "all" ]; then
             FILTERED=$(echo "$ALL_TARGETS" | jq -c --arg sel "$SELECTED" '[.[] | select(.name == $sel)]')
@@ -122,9 +122,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Normalize and make Gradle wrapper executable
-        run: sed -i 's/\r$//' ./gradlew && chmod +x ./gradlew
-        working-directory: ${{ matrix.dir }}
+      - name: Normalize and make Gradle wrappers executable
+        run: |
+          sed -i 's/\r$//' ./gradlew ./wrappers/gradle-9.4.1/gradlew
+          chmod +x ./gradlew ./wrappers/gradle-9.4.1/gradlew
 
       - name: Build ${{ matrix.name }}
         working-directory: ${{ matrix.dir }}
@@ -137,7 +138,7 @@ jobs:
               sleep "$WAIT"
               ARGS="$ARGS --refresh-dependencies"
             fi
-            if ./gradlew build $ARGS; then
+            if "${{ matrix.wrapper }}" build $ARGS; then
               exit 0
             fi
           done

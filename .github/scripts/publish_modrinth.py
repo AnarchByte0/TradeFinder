@@ -98,6 +98,12 @@ def main():
     if readme_path and os.path.isfile(readme_path):
         with open(readme_path, "r", encoding="utf-8") as f:
             readme = f.read()
+        readme = readme.replace(
+            'src="common/src/main/resources/assets/librarian-trade-finder/icon.png"',
+            'src="https://raw.githubusercontent.com/AnarchByte0/TradeFinder/main/common/src/main/resources/assets/librarian-trade-finder/icon.png"',
+        )
+        for rel in ("README.uk.md", "versions/README.md", "LICENSE"):
+            readme = readme.replace(f"({rel})", f"(https://github.com/AnarchByte0/TradeFinder/blob/main/{rel})")
         print(f"Syncing Modrinth project body & summary from {readme_path} ({len(readme)} chars)...")
         api_json(
             "PATCH",
@@ -135,8 +141,9 @@ def main():
         mod_ver, loader_prefix, mc_ver = m.group(1), m.group(2), m.group(3)
         is_neoforge = bool(loader_prefix)
         loader = "neoforge" if is_neoforge else "fabric"
-        version_number = f"{mod_ver}-neoforge-{mc_ver}" if is_neoforge else f"{mod_ver}-{mc_ver}"
-        if version_number in existing_numbers:
+        version_number = f"neoforge-{mc_ver}-{mod_ver}" if is_neoforge else f"{mc_ver}-{mod_ver}"
+        legacy_number = f"{mod_ver}-neoforge-{mc_ver}" if is_neoforge else f"{mod_ver}-{mc_ver}"
+        if version_number in existing_numbers or legacy_number in existing_numbers:
             print(f"SKIP (already published): {version_number}")
             skipped += 1
             continue
@@ -147,7 +154,7 @@ def main():
         elif release_tag:
             changelog = f"Release {release_tag} ({loader.title()}) for Minecraft {mc_ver}.\n\nSee GitHub Release for details: https://github.com/AnarchByte0/TradeFinder/releases/tag/{release_tag}"
         else:
-            changelog = f"Trade Finder {mod_ver} ({loader.title()}) for Minecraft {mc_ver}."
+            changelog = f"Trade Finder {mc_ver}-{mod_ver} ({loader.title()})."
 
         deps = (
             []
@@ -158,9 +165,9 @@ def main():
             ]
         )
         display_name = (
-            f"Trade Finder {mod_ver} [NeoForge] (MC {mc_ver})"
+            f"Trade Finder NeoForge {mc_ver}-{mod_ver}"
             if is_neoforge
-            else f"Trade Finder {mod_ver} (MC {mc_ver})"
+            else f"Trade Finder {mc_ver}-{mod_ver}"
         )
 
         meta = {

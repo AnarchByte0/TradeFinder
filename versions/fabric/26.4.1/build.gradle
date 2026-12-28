@@ -3,6 +3,8 @@ plugins {
 	id 'maven-publish'
 }
 
+def repoRoot = file("../../..")
+
 repositories {
     maven {
         name = "Terraformers"
@@ -49,11 +51,25 @@ java {
 }
 
 jar {
-	from("LICENSE") {
+	from(new File(repoRoot, "LICENSE")) {
 		rename { "LICENSE_${project.archives_base_name}" }
 	}
 }
 
 loom {
 	accessWidenerPath = file("src/main/resources/librarian-trade-finder.accesswidener")
+}
+
+sourceSets {
+    main {
+        resources.srcDir new File(repoRoot, "common/src/main/resources")
+        java.srcDir new File(repoRoot, "common/src/main/java")
+        java.srcDir new File(repoRoot, "loader-fabric/src/main/java")
+        if (project.hasProperty("compat_dirs")) {
+            project.property("compat_dirs").toString().split(",").each { d ->
+                def trimmed = d.trim()
+                if (trimmed) java.srcDir new File(repoRoot, "${trimmed}/src/main/java")
+            }
+        }
+    }
 }

@@ -5,6 +5,10 @@ plugins {
 
 def repoRoot = file("../../..")
 
+def rootProps = new Properties()
+new File(repoRoot, "gradle.properties").withInputStream { rootProps.load(it) }
+def baseModVersion = rootProps.getProperty("mod_version").trim()
+
 repositories {
 	maven {
 		name = "Terraformers"
@@ -19,7 +23,7 @@ base {
 tasks.withType(Jar).configureEach {
 	archiveBaseName.set(project.archives_base_name)
 }
-version = project.mod_version
+version = "${baseModVersion}+mc${project.minecraft_version}"
 group = project.maven_group
 
 dependencies {

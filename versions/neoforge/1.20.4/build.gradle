@@ -5,7 +5,11 @@ plugins {
 
 def repoRoot = file("../../..")
 
-version = project.mod_version
+def rootProps = new Properties()
+new File(repoRoot, "gradle.properties").withInputStream { rootProps.load(it) }
+def baseModVersion = rootProps.getProperty("mod_version").trim()
+
+version = "${baseModVersion}+mc${project.minecraft_version}-neoforge"
 group = project.maven_group
 
 base {
@@ -40,7 +44,7 @@ processResources {
 
     filesMatching("META-INF/mods.toml") {
         expand(
-            "version": project.version,
+            "version": "${baseModVersion}+mc${project.minecraft_version}",
             "minecraft_version_range": project.minecraft_version_range,
             "neoforge_version_range": project.neoforge_version_range
         )

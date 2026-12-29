@@ -211,6 +211,31 @@ jobs:
             exit 1
           fi
           (cd dist && sha256sum *.jar > SHA256SUMS.txt)
+          TAG_VAL="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}"
+          REPO_VAL="${{ github.repository }}"
+          python3 - "$TAG_VAL" "$REPO_VAL" <<'PY'
+          import hashlib, json, pathlib, re, sys
+          tag = sys.argv[1] or "dev"
+          repo = sys.argv[2]
+          version = tag.lstrip("v")
+          base_url = f"https://github.com/{repo}/releases/download/{tag}"
+          jar_re = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)\+mc(.+?)(-neoforge)?\.jar$")
+          manifest = {"version": version, "repo": repo, "assets": {}}
+          for p in sorted(pathlib.Path("dist").glob("*.jar")):
+              data = p.read_bytes()
+              digest = hashlib.sha256(data).hexdigest()
+              m = jar_re.match(p.name)
+              mc_ver = m.group(2) if m else "unknown"
+              loader = "neoforge" if (m and m.group(3)) else "fabric"
+              manifest["assets"][p.name] = {
+                  "loader": loader,
+                  "mc_version": mc_ver,
+                  "url": f"{base_url}/{p.name}",
+                  "sha256": digest,
+                  "size": len(data),
+              }
+          pathlib.Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
           {
             echo "### Trade Finder Per-Version Builds ($COUNT JARs: 16 Fabric + 10 NeoForge)"
             echo ""
@@ -230,6 +255,7 @@ jobs:
           path: |
             dist/*.jar
             dist/SHA256SUMS.txt
+            dist/manifest.json
           if-no-files-found: error
 
       - name: Create or update GitHub Release
@@ -242,10 +268,10 @@ jobs:
         run: |
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "Updating existing release $TAG in $REPO..."
-            gh release upload "$TAG" dist/*.jar dist/SHA256SUMS.txt --clobber --repo "$REPO"
+            gh release upload "$TAG" dist/*.jar dist/SHA256SUMS.txt dist/manifest.json --clobber --repo "$REPO"
           else
             echo "Creating release $TAG in $REPO..."
-            gh release create "$TAG" dist/*.jar dist/SHA256SUMS.txt --repo "$REPO" --target "$TARGET_SHA" --generate-notes --title "Trade Finder $TAG"
+            gh release create "$TAG" dist/*.jar dist/SHA256SUMS.txt dist/manifest.json --repo "$REPO" --target "$TARGET_SHA" --generate-notes --title "Trade Finder $TAG"
           fi
 
       - name: Publish to Modrinth

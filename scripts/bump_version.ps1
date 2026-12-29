@@ -6,26 +6,33 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$Props = @((Join-Path $Root "gradle.properties")) + (Get-ChildItem -Path (Join-Path $Root "versions") -Recurse -Filter "gradle.properties" | Sort-Object FullName | ForEach-Object { $_.FullName })
+$RootProps = Join-Path $Root "gradle.properties"
+$txt = [System.IO.File]::ReadAllText($RootProps)
 
-$Found = @{}
-foreach ($p in $Props) {
-    $txt = [System.IO.File]::ReadAllText($p)
-    if ($txt -match '(?m)^mod_version\s*=\s*(\d+\.\d+\.\d+)([^\r\n]*)') {
-        $Found[$p] = $matches[1].Trim()
-    } else {
-        Write-Error "mod_version missing in $p"
-        exit 1
+if ($txt -notmatch '(?m)^mod_version\s*=\s*([^\r\n]+)') {
+    Write-Error "mod_version missing in $RootProps"
+    exit 1
+}
+$Current = $matches[1].Trim()
+
+$Stray = @()
+Get-ChildItem -Path (Join-Path $Root "versions") -Recurse -Filter "gradle.properties" | Sort-Object FullName | ForEach-Object {
+    $ptxt = [System.IO.File]::ReadAllText($_.FullName)
+    if ($ptxt -match '(?m)^mod_version\s*=') {
+        $Stray += $_.FullName.Substring($Root.Length + 1)
     }
 }
 
-$Unique = @($Found.Values | Sort-Object -Unique)
 if ($Check) {
-    if ($Unique.Count -ne 1) {
-        Write-Host "ERROR: Mismatched base versions: $($Unique -join ', ')"
+    if ($Current -notmatch '^\d+\.\d+\.\d+$') {
+        Write-Host "ERROR: root mod_version '$Current' is not bare X.Y.Z"
         exit 1
     }
-    Write-Host "OK: all $($Props.Count) gradle.properties share base version $($Unique[0])"
+    if ($Stray.Count -gt 0) {
+        Write-Host "ERROR: stray mod_version overrides found: $($Stray -join ', ')"
+        exit 1
+    }
+    Write-Host "OK: mod_version is $Current (single source of truth, 0 overrides)"
     exit 0
 }
 
@@ -34,21 +41,15 @@ if (-not $Version -or $Version -notmatch '^\d+\.\d+\.\d+$') {
     exit 1
 }
 
-$OldVer = if ($Unique.Count -eq 1) { $Unique[0] } else { $null }
-foreach ($p in $Props) {
-    $txt = [System.IO.File]::ReadAllText($p)
-    $newTxt = [regex]::Replace($txt, '(?m)^(mod_version\s*=\s*)\d+\.\d+\.\d+([^\r\n]*)', "`${1}$Version`${2}")
-    if ($newTxt -ne $txt) {
-        [System.IO.File]::WriteAllText($p, $newTxt, [System.Text.UTF8Encoding]::new($false))
-    }
-}
+$newTxt = [regex]::Replace($txt, '(?m)^(mod_version\s*=\s*)[^\r\n]+', "`${1}$Version")
+[System.IO.File]::WriteAllText($RootProps, $newTxt, [System.Text.UTF8Encoding]::new($false))
 
 $Readme = Join-Path $Root "versions\README.md"
-if ((Test-Path $Readme) -and $OldVer) {
+if (Test-Path $Readme) {
     $rtxt = [System.IO.File]::ReadAllText($Readme)
-    if ($rtxt.Contains($OldVer)) {
-        [System.IO.File]::WriteAllText($Readme, $rtxt.Replace($OldVer, $Version), [System.Text.UTF8Encoding]::new($false))
+    if ($rtxt.Contains($Current)) {
+        [System.IO.File]::WriteAllText($Readme, $rtxt.Replace($Current, $Version), [System.Text.UTF8Encoding]::new($false))
     }
 }
 
-Write-Host "Bumped $($Props.Count) gradle.properties ($(if ($OldVer) { $OldVer } else { 'mixed' }) -> $Version, suffixes preserved)"
+Write-Host "Bumped mod_version: $Current -> $Version"

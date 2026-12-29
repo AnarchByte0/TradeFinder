@@ -30,7 +30,8 @@ GAME_VERSIONS_MAP = {
     "26.4.1": ["26.4", "26.4.1"],
 }
 
-JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)-(neoforge-)?(.+?)\.jar$")
+JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)\+mc(.+?)(-neoforge)?\.jar$")
+LEGACY_JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)-(neoforge-)?(.+?)\.jar$")
 
 
 def api_json(method, path, token, payload=None):
@@ -135,11 +136,16 @@ def main():
     for jar_path in jars:
         filename = os.path.basename(jar_path)
         m = JAR_RE.match(filename)
-        if not m:
-            print(f"Skipping unrecognized file: {filename}")
-            continue
-        mod_ver, loader_prefix, mc_ver = m.group(1), m.group(2), m.group(3)
-        is_neoforge = bool(loader_prefix)
+        if m:
+            mod_ver, mc_ver, loader_suffix = m.group(1), m.group(2), m.group(3)
+            is_neoforge = bool(loader_suffix)
+        else:
+            lm = LEGACY_JAR_RE.match(filename)
+            if not lm:
+                print(f"Skipping unrecognized file: {filename}")
+                continue
+            mod_ver, loader_prefix, mc_ver = lm.group(1), lm.group(2), lm.group(3)
+            is_neoforge = bool(loader_prefix)
         loader = "neoforge" if is_neoforge else "fabric"
         version_number = f"neoforge-{mc_ver}-{mod_ver}" if is_neoforge else f"{mc_ver}-{mod_ver}"
         legacy_number = f"{mod_ver}-neoforge-{mc_ver}" if is_neoforge else f"{mod_ver}-{mc_ver}"

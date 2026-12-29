@@ -37,12 +37,12 @@ Download the matching JAR for your Minecraft version and loader from **[Modrinth
 
 ### Fabric (`1.16.5`–`26.4.1`)
 1. Install [Fabric Loader](https://fabricmc.net/) and [Fabric API](https://modrinth.com/mod/fabric-api) *(optional: [Mod Menu](https://modrinth.com/mod/modmenu))*.
-2. Drop `tradefinder-<version>-<mc>.jar` into your `mods/` folder.
+2. Drop `tradefinder-<version>+mc<mc>.jar` into your `mods/` folder.
 3. Launch Minecraft and press **`C`** (or run `/tf`) to open the UI.
 
 ### NeoForge (`1.20.4`–`26.4.1`)
 1. Install [NeoForge](https://neoforged.net/) *(no extra dependencies needed — built-in config button included)*.
-2. Drop `tradefinder-<version>-neoforge-<mc>.jar` into your `mods/` folder.
+2. Drop `tradefinder-<version>+mc<mc>-neoforge.jar` into your `mods/` folder.
 3. Launch Minecraft and press **`C`** (or run `/tf`) to open the UI.
 
 ---

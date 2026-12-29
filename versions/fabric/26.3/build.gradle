@@ -19,7 +19,7 @@ repositories {
 tasks.withType(Jar).configureEach {
 	archiveBaseName.set(project.archives_base_name)
 }
-version = "${baseModVersion}+mc${project.minecraft_version}"
+version = "${baseModVersion}+mc${project.minecraft_version}-fabric"
 group = project.maven_group
 
 dependencies {

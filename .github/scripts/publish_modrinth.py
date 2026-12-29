@@ -30,7 +30,7 @@ GAME_VERSIONS_MAP = {
     "26.4.1": ["26.4", "26.4.1"],
 }
 
-JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)\+mc(.+?)(-neoforge)?\.jar$")
+JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)\+mc(.+?)-(fabric|neoforge)\.jar$")
 LEGACY_JAR_RE = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)-(neoforge-)?(.+?)\.jar$")
 
 
@@ -137,8 +137,8 @@ def main():
         filename = os.path.basename(jar_path)
         m = JAR_RE.match(filename)
         if m:
-            mod_ver, mc_ver, loader_suffix = m.group(1), m.group(2), m.group(3)
-            is_neoforge = bool(loader_suffix)
+            mod_ver, mc_ver, loader = m.group(1), m.group(2), m.group(3)
+            is_neoforge = loader == "neoforge"
         else:
             lm = LEGACY_JAR_RE.match(filename)
             if not lm:
@@ -146,10 +146,10 @@ def main():
                 continue
             mod_ver, loader_prefix, mc_ver = lm.group(1), lm.group(2), lm.group(3)
             is_neoforge = bool(loader_prefix)
-        loader = "neoforge" if is_neoforge else "fabric"
-        version_number = f"neoforge-{mc_ver}-{mod_ver}" if is_neoforge else f"{mc_ver}-{mod_ver}"
-        legacy_number = f"{mod_ver}-neoforge-{mc_ver}" if is_neoforge else f"{mod_ver}-{mc_ver}"
-        if version_number in existing_numbers or legacy_number in existing_numbers:
+            loader = "neoforge" if is_neoforge else "fabric"
+        loader_label = "NeoForge" if is_neoforge else "Fabric"
+        version_number = f"{mod_ver}+mc{mc_ver}-{loader}"
+        if version_number in existing_numbers:
             print(f"SKIP (already published): {version_number}")
             skipped += 1
             continue
@@ -158,9 +158,9 @@ def main():
         if changelog_override:
             changelog = changelog_override
         elif release_tag:
-            changelog = f"Release {release_tag} ({loader.title()}) for Minecraft {mc_ver}.\n\nSee GitHub Release for details: https://github.com/AnarchByte0/TradeFinder/releases/tag/{release_tag}"
+            changelog = f"Release {release_tag} ({loader_label}) for Minecraft {mc_ver}.\n\nSee GitHub Release for details: https://github.com/AnarchByte0/TradeFinder/releases/tag/{release_tag}"
         else:
-            changelog = f"Trade Finder {mc_ver}-{mod_ver} ({loader.title()})."
+            changelog = f"Trade Finder {mod_ver} ({loader_label}) for Minecraft {mc_ver}."
 
         deps = (
             []
@@ -170,11 +170,7 @@ def main():
                 {"project_id": "mOgUt4GM", "dependency_type": "optional"},
             ]
         )
-        display_name = (
-            f"Trade Finder NeoForge {mc_ver}-{mod_ver}"
-            if is_neoforge
-            else f"Trade Finder {mc_ver}-{mod_ver}"
-        )
+        display_name = f"Trade Finder {mod_ver} [{loader_label}] (MC {mc_ver})"
 
         meta = {
             "project_id": project_id,

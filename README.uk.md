@@ -37,7 +37,7 @@
 
 ### Fabric (`1.16.5`–`26.4.1`)
 1. Встановіть [Fabric Loader](https://fabricmc.net/) і [Fabric API](https://modrinth.com/mod/fabric-api) *(опційно: [Mod Menu](https://modrinth.com/mod/modmenu))*.
-2. Покладіть `tradefinder-<version>+mc<mc>.jar` у папку `mods/`.
+2. Покладіть `tradefinder-<version>+mc<mc>-fabric.jar` у папку `mods/`.
 3. Запустіть Minecraft і натисніть **`C`** (або `/tf`), щоб відкрити меню.
 
 ### NeoForge (`1.20.4`–`26.4.1`)

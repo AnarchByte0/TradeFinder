@@ -219,14 +219,14 @@ jobs:
           repo = sys.argv[2]
           version = tag.lstrip("v")
           base_url = f"https://github.com/{repo}/releases/download/{tag}"
-          jar_re = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)\+mc(.+?)(-neoforge)?\.jar$")
+          jar_re = re.compile(r"^tradefinder-(\d+\.\d+(?:\.\d+)?)\+mc(.+?)-(fabric|neoforge)\.jar$")
           manifest = {"version": version, "repo": repo, "assets": {}}
           for p in sorted(pathlib.Path("dist").glob("*.jar")):
               data = p.read_bytes()
               digest = hashlib.sha256(data).hexdigest()
               m = jar_re.match(p.name)
               mc_ver = m.group(2) if m else "unknown"
-              loader = "neoforge" if (m and m.group(3)) else "fabric"
+              loader = m.group(3) if m else "fabric"
               manifest["assets"][p.name] = {
                   "loader": loader,
                   "mc_version": mc_ver,

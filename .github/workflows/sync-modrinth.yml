@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - README.md
+      - common/src/main/resources/assets/librarian-trade-finder/icon.png
 
 permissions:
   contents: read
@@ -67,4 +68,25 @@ jobs:
                   print(f"Modrinth project updated: HTTP {resp.status}")
           except urllib.error.HTTPError as e:
               print(f"Modrinth API error: HTTP {e.code} {e.read().decode('utf-8', errors='replace')}", file=sys.stderr)
+              sys.exit(1)
+
+          icon_path = "common/src/main/resources/assets/librarian-trade-finder/icon.png"
+          with open(icon_path, "rb") as f:
+              icon_bytes = f.read()
+
+          icon_req = urllib.request.Request(
+              f"https://api.modrinth.com/v2/project/{project_id}/icon?ext=png",
+              data=icon_bytes,
+              method="PATCH",
+              headers={
+                  "Authorization": token,
+                  "User-Agent": "AnarchByte0/TradeFinder/readme-sync",
+                  "Content-Type": "image/png",
+              },
+          )
+          try:
+              with urllib.request.urlopen(icon_req, timeout=30) as resp:
+                  print(f"Modrinth icon updated: HTTP {resp.status}")
+          except urllib.error.HTTPError as e:
+              print(f"Modrinth icon API error: HTTP {e.code} {e.read().decode('utf-8', errors='replace')}", file=sys.stderr)
               sys.exit(1)

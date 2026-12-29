@@ -103,7 +103,7 @@ def main():
             'src="common/src/main/resources/assets/librarian-trade-finder/icon.png"',
             'src="https://raw.githubusercontent.com/AnarchByte0/TradeFinder/main/common/src/main/resources/assets/librarian-trade-finder/icon.png"',
         )
-        for rel in ("README.uk.md", "versions/README.md", "LICENSE"):
+        for rel in ("README.uk.md", "README.de.md", "README.es.md", "README.fr.md", "README.pl.md", "README.zh.md", "versions/README.md", "LICENSE"):
             readme = readme.replace(f"({rel})", f"(https://github.com/AnarchByte0/TradeFinder/blob/main/{rel})")
         print(f"Syncing Modrinth project body & summary from {readme_path} ({len(readme)} chars)...")
         api_json(

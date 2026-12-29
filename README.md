@@ -21,7 +21,7 @@ Free, open-source continuation of [Librarian Trade Finder](https://github.com/Gr
 
 [Download & Install](#download--install) • [Quick Start](#quick-start) • [Why Players Use Trade Finder](#why-players-use-trade-finder) • [Commands & Keybindings](#commands--keybindings) • [Supported Versions](#supported-versions) • [FAQ](#faq) • [Credits & License](#credits--license)
 
-**English** • [Українська](README.uk.md)
+**English** • [Українська](README.uk.md) • [Deutsch](README.de.md) • [Español](README.es.md) • [Français](README.fr.md) • [Polski](README.pl.md) • [中文](README.zh.md)
 
 </div>
 
